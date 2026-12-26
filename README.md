@@ -1,3 +1,4 @@
+<a name="top"></a>
 <p align="center"><a href="https://trifulca-jet.vercel.app"><img src="docs/portada.jpg" alt="Trifulca: luchadores enmascarados peleando" width="100%"></a></p>
 
 <h3 align="center">Peleas 2D en pixel art con luchadores enmascarados, de 1 a 8 jugadores.</h3>
@@ -13,9 +14,24 @@
 
 <p align="center"><img src="docs/pelea.gif" alt="Ocho luchadores peleando con armas en la Bodega" width="80%"></p>
 
-## Qué trae
+<p align="center"><img src="docs/cifras-es.png" alt="8 luchadores, 14 transformaciones, 88 ejecuciones, 39 armas, 14 mapas y 12 modificadores" width="100%"></p>
 
-- 🥊 **8 luchadores** con golpes, patadas, combos, agarres, parry y movimientos con secuencia, como en los juegos de pelea.
+<p align="center">
+<a href="#-qué-trae">Qué trae</a> ·
+<a href="#-transformaciones">Transformaciones</a> ·
+<a href="#️-mapas">Mapas</a> ·
+<a href="#-cómo-se-juega">Controles</a> ·
+<a href="#-jugar-con-amigos">Con amigos</a> ·
+<a href="#-instalar">Instalar</a> ·
+<a href="#-cómo-funciona">Cómo funciona</a> ·
+<a href="#-preguntas-frecuentes">Preguntas</a>
+</p>
+
+## 🥊 Qué trae
+
+<p align="center"><img src="docs/luchadores.png" alt="Los 8 luchadores: Chile Furioso, Doña Centella, Pulpo Bravo, Cactus Negro, Mango Letal, Gallo Bengala, Reina Medusa y Topo Turbo" width="100%"></p>
+
+- 👊 **8 luchadores** con golpes, patadas, combos, agarres, parry y movimientos con secuencia, como en los juegos de pelea.
 - ⚡ **14 transformaciones**, cada una con su poder, dos definitivas, su fondo y su música.
 - 💀 **88 ejecuciones** para cerrar la pelea a lo grande.
 - 🔫 **39 armas:** 19 de disparo, 13 cuerpo a cuerpo y 7 lanzables. Desde una pistola hasta un lanzagallinas y un pez congelado.
@@ -25,11 +41,16 @@
 - 🎮 **Teclado, pantalla táctil y mandos** de Xbox, PlayStation y Switch, con todos los botones configurables.
 - 💬 **Español e inglés.**
 
-## Transformaciones
+<p align="right"><a href="#top">⬆ Volver arriba</a></p>
+
+## ⚡ Transformaciones
 
 <p align="center"><img src="docs/formas.jpg" alt="Las 14 transformaciones" width="100%"></p>
 
-Llena la barra de furia, mantén **Transformarse**, marca la dirección y suelta. `→` es siempre hacia tu rival. Solo puede haber una persona transformada a la vez.
+> [!TIP]
+> Llena la barra de furia, mantén **Transformarse**, marca la dirección y suelta. `→` es siempre hacia tu rival.
+
+Solo puede haber una persona transformada a la vez.
 
 <details>
 <summary><b>Ver qué hace cada una y cómo sale</b></summary>
@@ -64,11 +85,13 @@ Llena la barra de furia, mantén **Transformarse**, marca la dirección y suelta
 </tr>
 </table>
 
-## Mapas
+<p align="right"><a href="#top">⬆ Volver arriba</a></p>
+
+## 🏙️ Mapas
 
 <p align="center"><img src="docs/mapas.jpg" alt="Los 14 mapas" width="100%"></p>
 
-## Modos de juego
+## 🏆 Modos de juego
 
 | Modo | De qué va |
 |---|---|
@@ -80,7 +103,9 @@ Llena la barra de furia, mantén **Transformarse**, marca la dirección y suelta
 | **Oleadas** | Supervivencia contra bots |
 | **Práctica** | Aprende los golpes con calma |
 
-## Cómo se juega
+<p align="right"><a href="#top">⬆ Volver arriba</a></p>
+
+## 🎮 Cómo se juega
 
 | Acción | Teclado | Segundo jugador |
 |---|:---:|:---:|
@@ -202,7 +227,7 @@ En el celular los botones salen en pantalla y puedes moverlos. Con un mando, el 
 
 </details>
 
-## Jugar con amigos
+## 🤝 Jugar con amigos
 
 1. Abre el juego y elige un nombre.
 2. Entra en **En línea** y crea una sala.
@@ -210,7 +235,7 @@ En el celular los botones salen en pantalla y puedes moverlos. Con un mando, el 
 
 Se puede entrar desde el navegador, Windows o Android: todos usan las mismas salas.
 
-## Instalar
+## 📲 Instalar
 
 | Equipo | Cómo |
 |---|---|
@@ -221,7 +246,18 @@ Se puede entrar desde el navegador, Windows o Android: todos usan las mismas sal
 
 El juego se actualiza solo.
 
-## Preguntas frecuentes
+<p align="right"><a href="#top">⬆ Volver arriba</a></p>
+
+## 🌐 Cómo funciona
+
+<p align="center"><img src="docs/como-es.png" alt="Gráfico: abres el juego, un servicio público conecta a los jugadores con el código de la sala, pelean directamente entre sus equipos y los datos se guardan solo en cada equipo" width="100%"></p>
+
+1. **Abres el juego.** La página te lo entrega completo y queda guardado en tu equipo, así que después también abre sin internet.
+2. **Se encuentran.** Un servicio público de conexión pone en contacto a quienes comparten el código de sala.
+3. **Pelean directamente.** Quien crea la sala es el anfitrión: su equipo lleva la partida y los demás se conectan a él. Si hay algo de retraso, el juego lo compensa para que tus golpes cuenten donde los viste.
+4. **Tus datos se quedan contigo.** No hay cuentas ni base de datos.
+
+## ❓ Preguntas frecuentes
 
 <details>
 <summary><b>¿Cuesta algo?</b></summary>
@@ -255,11 +291,16 @@ Comprueben que los dos tengan la misma versión: el número sale en el menú. Si
 Es un juego de peleas con violencia de dibujos. El desmembramiento viene apagado y se activa en Configuración.
 </details>
 
-## ¿Encontraste un error o tienes una idea?
+## 💡 ¿Encontraste un error o tienes una idea?
 
 [Cuéntanos aquí](https://github.com/GESkritch/trifulca-web/issues/new/choose). Ayuda mucho saber qué equipo usas, qué versión tienes y qué estabas haciendo.
 
-## Créditos
+---
+
+<h3 align="center">¿Listo para la trifulca?</h3>
+<p align="center"><a href="https://trifulca-jet.vercel.app"><img alt="Jugar ahora" src="https://img.shields.io/badge/▶-Jugar%20ahora-e2372b?style=for-the-badge"></a></p>
+
+## 🎨 Créditos
 
 Creado por [GESkritch](https://github.com/GESkritch) y [gato-07](https://github.com/gato-07).
 
