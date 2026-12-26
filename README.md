@@ -1,11 +1,11 @@
 <a name="top"></a>
-<p align="center"><a href="https://trifulca-jet.vercel.app"><img src="docs/portada.jpg" alt="Trifulca: luchadores enmascarados peleando" width="100%"></a></p>
+<p align="center"><a href="https://geskritch.itch.io/trifulca"><img src="docs/portada.jpg" alt="Trifulca: luchadores enmascarados peleando" width="100%"></a></p>
 
 <h3 align="center">Peleas 2D en pixel art con luchadores enmascarados, de 1 a 8 jugadores.</h3>
 <p align="center">Gratis, sin cuentas y sin instalar nada.</p>
 
 <p align="center">
-<a href="https://trifulca-jet.vercel.app"><img alt="▶ Jugar ahora" src="https://img.shields.io/badge/▶-Jugar%20ahora-e2372b?style=for-the-badge"></a>
+<a href="https://geskritch.itch.io/trifulca"><img alt="▶ Jugar ahora" src="https://img.shields.io/badge/▶-Jugar%20ahora-e2372b?style=for-the-badge"></a>
 <a href="https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca-instalar.exe"><img alt="Windows Descargar" src="https://img.shields.io/badge/Windows-Descargar-2f6fd0?style=for-the-badge"></a>
 <a href="https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca.apk"><img alt="Android Descargar APK" src="https://img.shields.io/badge/Android-Descargar%20APK-2f9e44?style=for-the-badge"></a>
 </p>
@@ -239,7 +239,7 @@ Se puede entrar desde el navegador, Windows o Android: todos usan las mismas sal
 
 | Equipo | Cómo |
 |---|---|
-| **Navegador** | Abre [trifulca-jet.vercel.app](https://trifulca-jet.vercel.app). Si no carga, usa la [página de respaldo](https://geskritch.github.io/trifulca-web/). |
+| **Navegador** | Abre [geskritch.itch.io/trifulca](https://geskritch.itch.io/trifulca). Si no carga, usa la [página de respaldo](https://geskritch.github.io/trifulca-web/). |
 | **Windows** | Descarga [Trifulca-instalar.exe](https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca-instalar.exe) y ábrelo. Si Windows avisa que no conoce al autor, es porque el programa no está firmado: *Más información* → *Ejecutar de todas formas*. |
 | **Android** | Descarga [Trifulca.apk](https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca.apk) y permite la instalación desde el navegador. |
 | **iPhone y iPad** | Abre la página en Safari → *Compartir* → *Agregar a inicio*. |
@@ -298,7 +298,7 @@ Es un juego de peleas con violencia de dibujos. El desmembramiento viene apagado
 ---
 
 <h3 align="center">¿Listo para la trifulca?</h3>
-<p align="center"><a href="https://trifulca-jet.vercel.app"><img alt="Jugar ahora" src="https://img.shields.io/badge/▶-Jugar%20ahora-e2372b?style=for-the-badge"></a></p>
+<p align="center"><a href="https://geskritch.itch.io/trifulca"><img alt="Jugar ahora" src="https://img.shields.io/badge/▶-Jugar%20ahora-e2372b?style=for-the-badge"></a></p>
 
 ## 🎨 Créditos
 

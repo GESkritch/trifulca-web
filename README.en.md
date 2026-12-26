@@ -1,11 +1,11 @@
 <a name="top"></a>
-<p align="center"><a href="https://trifulca-jet.vercel.app"><img src="docs/portada.jpg" alt="Trifulca: masked wrestlers fighting" width="100%"></a></p>
+<p align="center"><a href="https://geskritch.itch.io/trifulca"><img src="docs/portada.jpg" alt="Trifulca: masked wrestlers fighting" width="100%"></a></p>
 
 <h3 align="center">2D pixel-art brawls with masked wrestlers, for 1 to 8 players.</h3>
 <p align="center">Free, no accounts, nothing to install.</p>
 
 <p align="center">
-<a href="https://trifulca-jet.vercel.app"><img alt="▶ Play now" src="https://img.shields.io/badge/▶-Play%20now-e2372b?style=for-the-badge"></a>
+<a href="https://geskritch.itch.io/trifulca"><img alt="▶ Play now" src="https://img.shields.io/badge/▶-Play%20now-e2372b?style=for-the-badge"></a>
 <a href="https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca-instalar.exe"><img alt="Windows Download" src="https://img.shields.io/badge/Windows-Download-2f6fd0?style=for-the-badge"></a>
 <a href="https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca.apk"><img alt="Android Download APK" src="https://img.shields.io/badge/Android-Download%20APK-2f9e44?style=for-the-badge"></a>
 </p>
@@ -108,7 +108,7 @@ On phones the buttons appear on screen and you can move them. Everything can be 
 
 | Device | How |
 |---|---|
-| **Browser** | Open [trifulca-jet.vercel.app](https://trifulca-jet.vercel.app). If it does not load, use the [backup page](https://geskritch.github.io/trifulca-web/). |
+| **Browser** | Open [geskritch.itch.io/trifulca](https://geskritch.itch.io/trifulca). If it does not load, use the [backup page](https://geskritch.github.io/trifulca-web/). |
 | **Windows** | Download and open [Trifulca-instalar.exe](https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca-instalar.exe). The program is not signed, so Windows may warn you: *More info* → *Run anyway*. |
 | **Android** | Download [Trifulca.apk](https://github.com/GESkritch/trifulca-web/releases/latest/download/Trifulca.apk) and allow installs from your browser. |
 | **iPhone and iPad** | Open the page in Safari → *Share* → *Add to Home Screen*. |
@@ -133,7 +133,7 @@ There are no accounts. Your name, controls and friends are stored only on your d
 ---
 
 <h3 align="center">Ready to brawl?</h3>
-<p align="center"><a href="https://trifulca-jet.vercel.app"><img alt="Play now" src="https://img.shields.io/badge/▶-Play%20now-e2372b?style=for-the-badge"></a></p>
+<p align="center"><a href="https://geskritch.itch.io/trifulca"><img alt="Play now" src="https://img.shields.io/badge/▶-Play%20now-e2372b?style=for-the-badge"></a></p>
 
 ## 🎨 Credits
 
