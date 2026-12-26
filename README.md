@@ -23,7 +23,7 @@
 - 🎲 **12 modificadores:** gravedad baja, lluvia de armas, piso de hielo, gigantes, apagón…
 - 🌎 **En línea hasta 8** y en la misma pantalla hasta 4. PC, celular y navegador juegan juntos.
 - 🎮 **Teclado, pantalla táctil y mandos** de Xbox, PlayStation y Switch, con todos los botones configurables.
-- 🇪🇸 🇺🇸 **Español e inglés.**
+- 💬 **Español e inglés.**
 
 ## Transformaciones
 

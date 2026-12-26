@@ -23,7 +23,7 @@
 - 🎲 **12 modifiers:** low gravity, weapon rain, ice floor, giants, blackout…
 - 🌎 **Up to 8 online** and up to 4 on one screen. PC, phone and browser play together.
 - 🎮 **Keyboard, touch and gamepads** (Xbox, PlayStation and Switch), fully remappable.
-- 🇺🇸 🇪🇸 **English and Spanish.**
+- 💬 **English and Spanish.**
 
 ## Transformations
 
