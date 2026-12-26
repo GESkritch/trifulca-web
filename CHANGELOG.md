@@ -1,5 +1,11 @@
 # Novedades
 
+## 1.9.1
+- **Papa caliente:** la bomba siempre explota, ya no desaparece al terminar el modificador. Si quien la lleva queda fuera, pasa a otro con el tiempo que quedaba (3 segundos como mínimo).
+- La explosión ya no se puede bloquear, y las quemaduras y el veneno no pasan la bomba.
+- **Balas infinitas:** quien se queda sin arma recibe otra a los pocos segundos.
+- Descripciones más claras en cuatro modificadores.
+
 ## 1.9.0
 - **8 modificadores nuevos:** Papa caliente, Cambiazo, Lluvia de patos, Miniatura, Triple salto, De cristal, Última sorpresa y Balas infinitas. Ya son 20.
 - **Apagón renovado:** quien sigue en pie solo ve lo cercano, y los eliminados ven todo el mapa.

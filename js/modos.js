@@ -5,8 +5,8 @@ const MODF={
  vampiro:{n:'Vampiros',d:'Pegar te cura'},armas:{n:'Lluvia de armas',d:'Caen armas sin parar'},goma:{n:'Golpes de goma',d:'Los golpes lanzan más lejos'},oscuro:{n:'Apagón',d:'Solo ves lo cercano; los eliminados ven más'},
  hielo:{n:'Piso de hielo',d:'Todos resbalan'},viento:{n:'Ventarrón',d:'El viento te empuja'},furia:{n:'Furia loca',d:'La furia se llena sola'},gigantes:{n:'Gigantes',d:'Todos crecen'},
  /* los nuevos van siempre al final: por la red viaja el número de orden */
- papa:{n:'Papa caliente',d:'Pégale a un rival para pasarle la bomba'},cambio:{n:'Cambiazo',d:'Cada 5 segundos cambian de lugar'},patos:{n:'Lluvia de patos',d:'Caen patos que explotan'},mini:{n:'Miniatura',d:'Todos se encogen'},
- saltos:{n:'Triple salto',d:'Dos saltos más en el aire'},cristal:{n:'De cristal',d:'Los golpes duelen casi el doble'},explosivo:{n:'Última sorpresa',d:'Quien cae, explota'},balas:{n:'Balas infinitas',d:'Todos con arma y sin recargar'}};
+ papa:{n:'Papa caliente',d:'Pégale a un rival para pasarle la bomba'},cambio:{n:'Cambiazo',d:'Todos cambian de sitio cada 5 segundos'},patos:{n:'Lluvia de patos',d:'Caen patos que explotan'},mini:{n:'Miniatura',d:'Todos se encogen'},
+ saltos:{n:'Triple salto',d:'Dos saltos más en el aire'},cristal:{n:'De cristal',d:'Los golpes duelen casi el doble'},explosivo:{n:'Última sorpresa',d:'Quien queda fuera, explota'},balas:{n:'Balas infinitas',d:'Todos con arma y balas sin fin'}};
 const MDK=Object.keys(MODF),ffa=m=>m==='duelo'||m==='versus'||m==='rey';
 let mdf={k:'',t:0,d:1,w:6},zona=null,bala=0;
 const mdOn=k=>mdf.k===k&&mdf.t>0&&!demo();
@@ -20,27 +20,29 @@ function zonaPut(r,h){const L=nodes.filter(n=>!n.off&&(!M.liquid||n.y<M.liquid[2
 function modStep(dt){if(demo()||guest())return;if(bala>0&&(bala-=dt)<=0&&phase!=='over')slow=0;if(phase!=='fight')return;
  if(match.mode==='rey')reyStep(dt);else if(match.mode==='jefe')jefeStep(dt);
  const L=(match.mods||[]).filter(k=>!((k==='armas'||k==='balas')&&rul()==='punos')&&!(k==='furia'&&rul()==='armas'));if(!L.length)return;
- if(mdf.t<=0){if((mdf.w-=dt)>0)return;const o=L.filter(k=>k!==mdf.k),k=pick(o.length?o:L),d=match.modt*.75;mdf={k,t:d,d,w:0,a:0};if(k==='zona')zonaPut(M.duel?170:230,230);else if(k==='papa')papaPut();else if(k==='balas')for(const f of F)if(!f.dead&&!f.gun&&!f.mel){f.gun=pick(ARMB);f.ammo=GUN[f.gun].ammo}sfx('bell');return}
+ if(mdf.t<=0){if((mdf.w-=dt)>0)return;const o=L.filter(k=>k!==mdf.k),k=pick(o.length?o:L),d=match.modt*.75;mdf={k,t:d,d,w:0,a:0};if(k==='zona')zonaPut(M.duel?170:230,230);else if(k==='papa')papaPut();else if(k==='balas')armaTodos();sfx('bell');return}
  mdf.t-=dt;const k=mdf.k,tick=s=>(mdf.a+=dt)>=s&&(mdf.a-=s,true);
+ if(k==='papa'&&zona&&zona.t>0)mdf.t=Math.max(mdf.t,zona.t);/* no termina con una bomba a medias */
  if(mdf.t<=0){mdf.t=0;mdf.w=match.modt*.25;if(k==='zona'||k==='papa')zona=null;return}
  if(k==='fuego'){if(tick(.65)){const[a,b]=M.lim||[30,W-30];bombs.push({u:nid(),k:'molotov',mini:1,lava:1,x:rnd(a+20,b-20),y:-30,vx:rnd(-50,50),vy:260,w:10,h:10,t:0,fuse:4,src:null,a:0})}}
  else if(k==='armas'){if(tick(1.5)&&items.length<lootN()+6){const n=pick(nodes),i=mkItem(...loot(),n.x,-30);i.para=1;items.push(i)}}
  else if(k==='papa')papaStep(dt);
  else if(k==='cambio'){const v=mdf.a;if(lance)return;if(tick(5))cambiazo();else if(v<4&&mdf.a>=4)sfx('beep')}
  else if(k==='patos'){if(tick(1.1)&&bombs.length<16){const[a,b]=M.lim||[30,W-30];bombs.push({u:nid(),k:'pato',mini:1,dir:pick([-1,1]),x:rnd(a+20,b-20),y:-30,vx:0,vy:120,w:10,h:10,t:0,fuse:6,src:null,a:0})}}
- else if(k==='balas'){for(const f of F)if(!f.dead&&f.gun)f.ammo=Math.max(f.ammo,GUN[f.gun].ammo)}
+ else if(k==='balas'){if(tick(2.5)&&items.length<lootN()+8)armaTodos();for(const f of F)if(!f.dead&&f.gun)f.ammo=Math.max(f.ammo,GUN[f.gun].ammo)}
  else if(k==='furia'){for(const f of F)if(!f.dead&&!f.form)f.fu=Math.min(100,f.fu+12*dt)}
  else if(k==='zona'&&mdf.d-mdf.t>4&&tick(.5))for(const f of F)if(!f.dead&&!inZ(f))hurt(f,2.6,f.hitT>0?f.hitBy:null,0,0,0,'zona')}
 
 const ARMB=['pistola','subfusil','escopeta','magnum','ballesta','canicas','recortada','discos'];
+const armaTodos=()=>{for(const f of F)if(!f.dead&&!f.gun&&!f.mel){f.gun=pick(ARMB);f.ammo=GUN[f.gun].ammo}};
 /* Papa caliente: `zona` guarda quién lleva la bomba (o = su lugar en F) y cuántos segundos quedan (l) */
 const papaF=()=>mdOn('papa')&&zona?F[zona.o]||null:null;
-function papaTo(f){zona.o=F.indexOf(f);zona.x=f.x;zona.y=f.y;zona.cd=.5;pop(f.x,f.y-100,'¡La tienes tú!','#ff5a4a');sfx('stick')}
-function papaPut(){const L=alive().slice(0,16);if(!L.length)return;const f=pick(L);zona={x:f.x,y:f.y,r:2,h:2,o:0,t:7,l:7,cd:0};papaTo(f)}
-function papaStep(dt){const f=papaF();if(!f||f.dead){papaPut();return}if(lance)return;zona.x=f.x;zona.y=f.y;zona.cd-=dt;zona.t-=dt;const l=Math.max(0,Math.ceil(zona.t));if(l!==zona.l){zona.l=l;if(l&&l<5)sfx('beep')}
- if(zona.t<=0){f.inv=0;explode(f.x,f.y-30,95,58,null);if(mdf.t>4)papaPut();else mdf.t=.001}}
-/* quien la lleva la pasa al pegar */
-const papaHit=(src,f)=>{if(src&&src===papaF()&&!f.dead&&!(zona.cd>0))papaTo(f)};
+function papaTo(f){zona.o=F.indexOf(f);zona.x=f.x;zona.y=f.y;zona.cd=.5;pop(f.x,f.y-100,'¡Bomba!','#ff5a4a');sfx('stick')}
+function papaPut(t=7){const L=alive().slice(0,16);if(!L.length)return;const f=pick(L);zona={x:f.x,y:f.y,r:2,h:2,o:0,t,l:Math.ceil(t),cd:0};papaTo(f)}
+function papaStep(dt){const f=papaF();if(!f||f.dead){papaPut(Math.max(3,zona.t));return}if(lance)return;zona.x=f.x;zona.y=f.y;zona.cd-=dt;zona.t-=dt;const l=Math.max(0,Math.ceil(zona.t));if(l!==zona.l){zona.l=l;if(l&&l<5)sfx('beep')}
+ if(zona.t<=0){f.inv=0;f.blk=false;explode(f.x,f.y-30,95,58,null);if(mdf.t>4)papaPut();else mdf.t=.001}}
+/* quien la lleva la pasa al pegar; no con quemaduras o veneno, ni a quien queda fuera con ese golpe */
+const papaHit=(src,f,how)=>{if(src&&src!==f&&src===papaF()&&f.hp>0&&!f.dead&&!['fuego','veneno','nube tóxica'].includes(how)&&!(zona.cd>0))papaTo(f)};
 /* Cambiazo: cada uno pasa al sitio del siguiente */
 function cambiazo(){const L=alive().filter(f=>!f.boss&&!f.hold&&!f.holdF&&!f.cl&&f.y<M.kill-90),P=L.map(f=>[f.x,f.y]);if(L.length<2)return;L.forEach((f,i)=>{const[x,y]=P[(i+1)%P.length];part(f.x,f.y-28,10,['#3b1f63','#c79bff'],160,{g:-100,life:.6});f.x=x;f.y=y-1;f.vx=f.vy=0;f.climb=null;f.ground=null;f.inv=Math.max(f.inv,.5);pop(x,y-92,'¡Cambio!','#c79bff')});sfx('morph')}
 

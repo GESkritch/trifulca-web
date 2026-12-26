@@ -32,7 +32,7 @@ function hurt(f,d,src,kx=0,ky=0,ko=0,how=''){
  if(ko&&!(f.boss&&Math.random()<.6)){f.ko=.75;f.rollT=0;f.atk=null;f.thrown=src}else if(d>4&&!arm&&!(f.firm>0)){f.stun=Math.max(f.stun,.12)}
  if(mel&&f.cbN>=REMN&&f.hp>0&&f.hp<=f.max*REMH){f.remB=src;f.remT=1.6}
  if(mel&&f.cbN>=9){f.inv=.8;f.cbN=0}
- papaHit(src,f);if(f.hp<=0)kill(f,how);hitSave(f,bk);return true}
+ papaHit(src,f,how);if(f.hp<=0)kill(f,how);hitSave(f,bk);return true}
 function kill(f,how){if(f.dead||calRev(f))return;const by=f.hitT>0?f.hitBy:null;if(f.hold)letGo(f,0,0);f.blk=false;f.dead=true;f.how=how;f.hp=0;f.deadT=0;f.climb=null;f.vy=Math.min(f.vy,-300);f.spin=rnd(6,12)*(f.vx<0?-1:1);
  if(by&&by!==f)by.kills++;feed.unshift({a:by&&by!==f?by.name:null,b:f.name,how,t:0});ev('f',by&&by!==f?by.name:'',f.name,how);feed.length=Math.min(4,feed.length);sfx('die');
  const c=ROSTER[f.who];part(f.x,f.y-30,26,[c.a,c.b,c.c,'#fff'],420,{shape:1,vy:-150});

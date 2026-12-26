@@ -3,7 +3,7 @@
    súbela solo cuando cambie algo de la carpeta app/, porque obliga a descargar de nuevo.
    Al abrir, cada 5 minutos y al volver a la ventana se pregunta qué versión está publicada. Si hay una más nueva, el juego se recarga solo:
    nunca en medio de una pelea ni dentro de una sala. */
-const VER='1.9.0',verN=v=>String(v).split('.').reduce((a,n)=>a*1000+(+n||0),0);
+const VER='1.9.1',verN=v=>String(v).split('.').reduce((a,n)=>a*1000+(+n||0),0);
 const verApp=(/TrifulcaApp\/([\d.]+)/.exec(navigator.userAgent)||[])[1],verOk=!framed&&!window.claude&&/^https?:$/.test(location.protocol);let verNew=null,verT=-1e9;
 async function verAsk(){if(!verOk||performance.now()-verT<15000)return;verT=performance.now();try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
  if(verN(d.v)>verN(VER))verNew=d.v;if(verApp&&verN(verApp.includes('.')?verApp:verApp+'.0.0')<verN(d.app))$('bupd').hidden=false;verGo()}catch(e){}}
