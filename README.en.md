@@ -38,6 +38,7 @@
 - 🎲 **20 modifiers:** low gravity, hot potato, duck rain, switcheroo, giants, blackout…
 - 🌎 **Up to 8 online** and up to 4 on one screen. PC, phone and browser play together.
 - 🎮 **Keyboard, touch and gamepads** (Xbox, PlayStation and Switch), fully remappable.
+- 🏆 **12 achievements and a win streak**, saved on your device.
 - 💬 **English and Spanish.**
 
 <p align="right"><a href="#top">⬆ Back to top</a></p>
