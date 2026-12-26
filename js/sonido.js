@@ -1,0 +1,21 @@
+/* ---------- sonido ---------- */
+let ac=null,master,musicG,noiseBuf,mute=true,musT=0,musI=0;
+/* el botón de silencio de CrazyGames manda sobre los ajustes del juego */
+function volume(){if(master)master.gain.value=cfg.snd&&!cgSet.muteAudio?.45:0;if(musicG)musicG.gain.value=cfg.mus===false?0:.3}
+function audio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();volume();master.connect(ac.destination);musicG=ac.createGain();volume();musicG.connect(master);
+ noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
+function env(v,t,at,out){const n=ac.createGain();n.gain.setValueAtTime(v,at);n.gain.exponentialRampToValueAtTime(.001,at+t);n.connect(out);return n}
+function noise(v,t,f,q=1,type='lowpass',at=ac&&ac.currentTime,out=master){if(!ac)return;const s=ac.createBufferSource(),b=ac.createBiquadFilter();s.buffer=noiseBuf;b.type=type;b.frequency.value=f;b.Q.value=q;s.connect(b);b.connect(env(v,t,at,out));s.start(at,rnd(.5));s.stop(at+t)}
+function tone(f,f2,v,t,type='square',at=ac&&ac.currentTime,out=master){if(!ac)return;const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),at+t);o.connect(env(v,t,at,out));o.start(at);o.stop(at+t)}
+const SFX={
+ pistola(){noise(.7,.13,2600);tone(300,70,.3,.09)},subfusil(){noise(.45,.08,3200);tone(260,90,.18,.06)},
+ escopeta(){noise(1,.28,1500);tone(170,40,.5,.2)},rifle(){noise(.9,.35,4200);tone(500,45,.4,.25)},
+ cohetes(){noise(.5,.4,1200,3,'bandpass');tone(300,1300,.12,.4,'sine')},soplete(){noise(.22,.1,900,1,'bandpass')},
+ swing(){noise(.25,.1,1800,2,'bandpass')},punch(){noise(.7,.09,800);tone(170,60,.5,.1,'sine')},clang(){noise(.6,.08,3000);tone(900,700,.2,.22,'triangle');tone(1370,1200,.12,.18,'triangle')},
+ boom(){noise(1.2,.7,520);tone(110,28,1,.55,'sine')},jump(){tone(230,430,.1,.1,'triangle')},take(){tone(520,780,.18,.08);tone(780,1040,.12,.12)},
+ heal(){tone(440,880,.2,.25,'sine')},die(){tone(420,60,.35,.5,'sawtooth')},crack(){noise(.6,.16,1300,1,'bandpass')},empty(){tone(900,850,.1,.03)},
+ bell(){for(const f of[820,1230,2050])tone(f,f*.99,.22,.9,'sine')},burn(){noise(.4,.4,1500,1,'bandpass')},magnum(){noise(1,.24,2200);tone(240,45,.6,.2)},ametralladora(){noise(.5,.07,2400);tone(210,70,.25,.06)},ballesta(){tone(700,180,.2,.12,'triangle');noise(.2,.06,3000)},
+ canicas(){tone(900,500,.2,.07,'triangle')},colmena(){tone(230,250,.1,.12,'sawtooth')},congelador(){noise(.16,.1,5200,2,'bandpass')},sandias(){noise(.6,.16,500);tone(150,60,.5,.18,'sine')},
+ aire(){noise(.9,.3,700,1,'bandpass');tone(90,200,.4,.2,'sine')},saw(){tone(95,120,.22,.11,'sawtooth');noise(.12,.1,2600,1,'bandpass')},boing(){tone(500,800,.08,.06,'triangle')},stick(){tone(300,90,.2,.1,'sine')},beep(){tone(1500,1500,.12,.07)},splash(){noise(.6,.35,900,1,'bandpass');tone(300,90,.2,.25,'sine')},trueno(){noise(1,.5,1600);noise(.7,.9,260);tone(900,60,.3,.16,'sawtooth')},morph(){tone(110,880,.45,.6,'sawtooth');tone(165,1320,.25,.7,'square');noise(.5,.5,1200,1,'bandpass')},laser(){tone(1900,260,.25,.16,'sawtooth')},recortada(){noise(1.1,.32,1200);tone(140,32,.6,.24)},discos(){tone(820,460,.2,.1);noise(.15,.06,4000)},bumeran(){noise(.3,.22,1300,3,'bandpass')},gallinas(){tone(620,980,.22,.09,'sawtooth');tone(900,520,.2,.12,'sawtooth',ac&&ac.currentTime+.09)},onda(){tone(260,720,.3,.22,'sine');noise(.3,.2,1600,2,'bandpass')},mega(){tone(120,900,.45,.5,'sawtooth');noise(.6,.4,900,1,'bandpass')},especial(){tone(380,760,.16,.1);noise(.2,.12,2200,2,'bandpass')},thud(){noise(.5,.12,300);tone(90,40,.4,.12,'sine')},parry(){tone(1200,1500,.2,.12,'triangle');noise(.4,.06,4200)},perfecto(){tone(1560,2340,.35,.35,'triangle');tone(2340,3120,.2,.5,'sine');noise(.7,.08,5200)},corte(){noise(.6,.14,700,2,'bandpass');tone(260,70,.35,.16,'sine')},horn(){tone(310,305,.25,.7,'sawtooth');tone(392,388,.2,.7,'sawtooth')}};
+const sfx=n=>{if(pred)return;ev('s',n);if(ac&&!mute&&cfg.snd)SFX[n]()};
+const own=(f,fn)=>{const p=pred,o=evOwn;pred=false;evOwn=f.human??-1;try{fn()}finally{pred=p;evOwn=o}},quiet=fn=>{const m=evMute;evMute=true;try{fn()}finally{evMute=m}};

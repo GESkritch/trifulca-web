@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" class="wait">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://0.peerjs.com wss://0.peerjs.com https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Trifulca</title>
+<meta name="description" content="Trifulca is a 2D pixel-art brawler for 1 to 8 players: masked wrestlers, combos, weapons, transformations and wild maps. Play solo, on one screen or online.">
+<meta name="claude:search" content="Trifulca es un juego de peleas en 2D en pixel art, con plataformas y armas, de uno a ocho jugadores, en el mismo PC, en el móvil o en línea con un código de sala. Luchadores enmascarados con capa se enfrentan entre sí o contra bots en catorce mapas, con combos, especiales y transformaciones, cajas y barriles que se empujan y explotan, y modos duelo, equipo, 1 contra 1, supervivencia y práctica. Género: arena brawler, party game local y en línea.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&family=Pixelify+Sans:wght@400..700&display=swap">
+<style>.wait body{visibility:hidden}.wait{background:#2a1020}.wait::before{content:"Loading…";position:fixed;inset:0;display:grid;place-items:center;color:#ffe3d3;font:28px "Jersey 15","Courier New",monospace}</style>
+<link rel="stylesheet" href="estilo.css">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<meta name="theme-color" content="#2a1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+<main id="menu">
+  <div id="top"><h1 translate="no">Trifulca</h1><div class="lang" role="group" aria-label="Idioma"><button data-l="en" translate="no">EN</button><button data-l="es" translate="no">ES</button></div></div>
+  <div id="now"><button class="go" id="bnow"><b></b><small></small></button><button id="blearn"><b>Tutorial</b><small>Los botones</small></button></div>
+  <section id="ubox" aria-label="Usuario">
+    <form id="ulog"><label for="uinp">Elige tu nombre para jugar en línea. Sin contraseña.</label><div class="row"><input id="uinp" maxlength="20" autocomplete="nickname" spellcheck="false" placeholder="Tu nombre"><button>Entrar</button></div><small id="uerr" role="alert"></small></form>
+    <div id="uin" class="stack" hidden><div class="urow"><b id="uname" translate="no"></b><button id="uout">Cambiar</button></div><details><summary id="ucnt"></summary><ul id="ulist"></ul></details>
+      <details id="fbox" hidden><summary id="fsum">Amigos</summary><div class="stack"><div class="ncod"><span id="fcode" translate="no"></span><button id="fcopy">Copiar</button></div><small>Tu código de amigo. Dáselo solo a quien conozcas.</small>
+        <form id="fadd"><div class="row"><input id="finp" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Código de amigo" aria-label="Código de amigo"><button>Agregar</button></div></form><small id="fmsg" role="status"></small><button id="fnew">Cambiar código</button><ul id="flist"></ul></div></details></div>
+  </section>
+  <nav id="home">
+    <button class="tile t-solo" id="bplay"><b>Pelea a tu gusto</b><small>Luchador, mapa y reglas</small></button>
+    <button class="tile t-net" id="bnet"><b>En línea</b><small>Con amigos o con quien esté conectado</small></button>
+    <button class="tile t-loc" id="blocal"><b>Juntos aquí</b><small>De 2 a 4 en este equipo</small></button>
+    <button class="tile t-pra" id="bprac"><b>Práctica</b><small>Aprende los golpes</small></button>
+    <div class="row"><button id="bctl">Controles</button><button id="bset">Configuración</button></div>
+    <button id="binst" hidden><b>Descargar aplicación</b><small>Para PC, Android y iPhone</small></button>
+    <button id="bupd" hidden><b>Actualizar aplicación</b><small>Hay un programa nuevo para tu equipo</small></button>
+    <p id="vbox"><span id="ver" translate="no"></span> <span id="vmsg" role="status"></span></p>
+  </nav>
+  <div id="prep" hidden>
+  <div class="ptop"><button id="back">◀ Inicio</button><h2 id="ptit"></h2></div>
+  <section id="net" aria-label="En línea">
+    <div id="noff" class="stack">
+      <div class="grp g-net"><h3>Crear una sala</h3><div class="two"><button class="tile" id="nhost"><b>Pública</b><small>Cualquiera puede entrar</small></button><button class="tile" id="npriv"><b>Privada</b><small>Solo con tu código</small></button></div><small>Para jugar, los equipos se conectan entre sí. Quien esté en la sala podría averiguar tu dirección IP: con desconocidos, tenlo en cuenta.</small></div>
+      <div class="grp g-map"><h3>Entrar a una sala pública</h3><div id="rooms" class="stack"></div></div>
+      <div class="grp g-who"><h3>Tengo un código</h3><form id="njoin"><input id="nin" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Código" aria-label="Código de la sala"><button>Jugar</button><button type="button" id="nview">Mirar</button></form></div></div>
+    <div id="non" class="grp g-net" hidden><h3 id="nlab">Código de tu sala</h3><div class="ncod"><span id="ncode" translate="no"></span><button id="ncopy">Copiar</button></div><button id="ninv" hidden>Copiar enlace para invitar</button><ul id="lob"></ul>
+      <details class="kicks" hidden><summary>Expulsar de la sala</summary><ul></ul></details>
+      <div id="finv" class="stack" hidden><b>Invitar amigos</b><ul id="finvl"></ul></div>
+      <div class="sw" id="npubw"><div><b id="npubl">Sala pública</b><p>Aparece en la lista para todos.</p></div><button id="npub" role="switch" aria-labelledby="npubl"></button></div>
+      <div class="row"><button id="nspec"></button><button id="nbye">Salir de la sala</button></div></div>
+    <small id="nmsg" role="status"></small>
+  </section>
+  <section class="grp g-who" id="gwho"><h3 id="whot">Tu luchador</h3><div id="plr"></div><div id="who"></div></section>
+  <div id="opts"></div>
+  <button class="go" id="start">¡A pelear!</button>
+  </div>
+</main>
+<div id="padto" role="status" hidden></div>
+<div id="ftoast" role="alertdialog" aria-label="Amigos" hidden></div>
+<section id="stage">
+  <canvas id="cv"></canvas>
+  <section id="chat" aria-label="Chat" hidden><div class="tabs" id="ctop"><h3>Chat de la sala</h3><button id="cclose" aria-label="Cerrar el chat">✕</button></div>
+    <div id="clog" role="log" tabindex="0" aria-label="Mensajes"></div><small id="cnote" role="status"></small><form id="cform"><input id="cin" maxlength="120" autocomplete="off" aria-label="Mensaje"><button>Enviar</button></form></section>
+  <button id="bopen">Chat <span id="cbad" hidden></span></button><div id="cfeed" translate="no" aria-hidden="true"></div>
+  <div id="bar" data-p="bar" data-n="Pausa y pantalla"><button id="bchat">Chat</button><button id="btut">Saltar tutorial</button><button id="bpause">Pausa</button><button id="bfull">Pantalla completa</button></div>
+  <div id="tpad" aria-label="Controles táctiles"><i id="szone"></i><div id="stick" data-p="stick" data-n="Palanca"><i id="nub"></i></div>
+    <button class="big b1" data-a="hit" data-p="hit" data-n="Golpe">Golpe</button><button class="big b2" data-a="kick" data-p="kick" data-n="Patada">Patada</button><button class="big b3" data-a="jump" data-p="jump" data-n="Saltar">Saltar</button><button class="big b4" data-a="shoot" data-p="shoot" data-n="Disparo">Disparo</button>
+    <button class="sm b5" data-a="roll" data-p="roll" data-n="Rodar">Rodar</button><button class="sm b6" data-a="block" data-p="block" data-n="Cubrir">Cubrir</button><button class="sm b7" data-a="nade" data-p="nade" data-n="Lanzar o agarrar">Lanzar</button><button class="sm b8" data-a="drop" data-p="drop" data-n="Soltar arma">Soltar</button><button class="sm b9" data-a="trans" data-p="trans" data-n="Transformarse">Furia</button></div>
+  <div id="pedit"><b id="pname">Toca un botón</b><p>Arrástralo a donde te acomode.</p><label>Tamaño <input type="range" id="psize" min=".5" max="2" step=".05" value="1"></label><label>Opacidad <input type="range" id="palpha" min=".25" max="1" step=".05" value="1"></label><div class="row"><button id="preset">Restablecer</button><button class="go" id="pdone">Listo</button></div></div>
+  <p id="turn">Gira el teléfono para jugar mejor</p>
+  <div class="over" id="pause"><div class="box" style="width:min(340px,100%)"><h2>Pausa</h2><button class="go" id="resume">Seguir</button><button id="pctl">Controles y movimientos</button><button class="tch" id="pmove">Mover botones</button><button id="pset">Configuración</button><button id="pfull">Pantalla completa</button><details class="kicks" hidden><summary>Expulsar de la sala</summary><ul></ul></details><button id="quit">Salir al menú</button></div></div>
+  <div class="over" id="end"><div class="box"><h2 id="etitle"></h2><div id="etable"></div><div id="vota" hidden><p><b>¿Revancha?</b> <span id="vseg"></span></p><ul id="vlist"></ul><p id="vhint"></p></div><div class="row"><button class="go" id="again">Revancha</button><button id="tomenu">Menú</button></div></div></div>
+</section>
+<div class="over" id="set" style="position:fixed"><div class="box" style="width:min(560px,100%)"><h2>Configuración</h2><div class="sw"><b>Idioma</b><div class="lang" role="group" aria-label="Idioma"><button data-l="en" translate="no">EN</button><button data-l="es" translate="no">ES</button></div></div><div id="sets" class="stack"></div><details id="cop"><summary>Copia de seguridad</summary><div class="stack"><p>Guarda tu nombre, controles, ajustes y amigos en un texto, para recuperarlos aquí o en otro equipo. Incluye tu código de amigo: no se la pases a nadie.</p><textarea id="copt" rows="3" spellcheck="false" autocomplete="off" translate="no" aria-label="Texto de la copia" placeholder="Aquí aparece tu copia, o pega una para recuperarla"></textarea><div class="row"><button id="copmk">Crear copia</button><button id="copgo">Recuperar</button></div><small id="copm" role="status"></small></div></details><button class="tch" id="smove">Mover y agrandar botones</button><button class="go" id="setok">Listo</button></div></div>
+<div class="over" id="inst" style="position:fixed"><div class="box"><h2>Trifulca en tu equipo</h2>
+  <div id="instl" class="stack"><section class="hs" data-os="pc" style="--c:#8fd8ff"><h3>PC</h3><a class="dl" href="descargas/Trifulca-instalar.exe" download>Descargar para Windows</a><p>Abre el archivo y listo. Si Windows avisa que no conoce al autor, pulsa Más información y luego Ejecutar de todas formas.</p></section><section class="hs" data-os="and" style="--c:#a4e05a"><h3>Android</h3><a class="dl" href="descargas/Trifulca.apk" download>Descargar APK</a><p>Abre el archivo descargado. Android te pedirá permiso para instalar aplicaciones desde el navegador.</p></section><section class="hs" data-os="ios" style="--c:#ffe45c"><h3>iPhone y iPad</h3><p>En Safari, toca Compartir y luego Agregar a inicio. Apple no permite instalar juegos fuera de su tienda.</p></section></div>
+  <p>Todos juegan juntos: PC, celular y navegador usan las mismas salas. Se actualiza sola y también abre sin internet.</p><p><span>¿No abre la página? Prueba la de respaldo:</span> <span translate="no" style="user-select:text;-webkit-user-select:text">geskritch.github.io/trifulca-web</span></p><button id="bpwa" hidden>Instalar desde el navegador, sin descargar</button><button class="go" id="instok">Listo</button></div></div>
+<div class="over" id="ctl" style="position:fixed"><div class="box">
+  <div class="tabs" id="ctabs" role="group" aria-label="Secciones"><button data-t="keysT">Botones</button><button data-t="movesT">Movimientos</button><button data-t="formsT">Transformaciones</button><button data-t="tipsT">Defensa y trucos</button></div>
+  <section id="keysT" class="stack">
+    <div class="tch stack"><p>Palanca para moverte y dar dirección a los golpes; Saltar es un botón aparte. Con un arma de fuego, mantén Disparo y mueve la palanca para apuntar.</p><button id="cmove">Mover y agrandar botones</button></div>
+    <p class="kbd">Pulsa una casilla y luego la tecla nueva.</p>
+    <table id="keys"></table>
+    <section class="hs" id="padb" style="--c:#c79bff"><h3>Mando</h3><p class="hi" id="padst" role="status"></p><ul id="padl"></ul><p id="padmsg" role="status"></p><div class="row"><button id="padcfg" hidden>Configurar botones</button><button id="padrst" hidden>Botones de fábrica</button></div>
+      <p>Palanca o cruceta para moverte. En los menús: cruceta para moverte, el botón de saltar elige y el de lanzar vuelve. Los jugadores 3 y 4 en el mismo equipo juegan con mando.</p><p>Si algún botón hace otra cosa, configúralo: sirve para cualquier mando.</p></section>
+  </section>
+  <section id="movesT" class="stack"><p>→ es siempre hacia tu rival. El modo Práctica te los enseña uno por uno.</p><div id="moves" class="stack"></div>
+    <p>Después de un golpe normal puedes hacer enseguida un especial. Repetir siempre el mismo ataque le quita fuerza: varía.</p></section>
+  <section id="formsT" class="stack"><p>Llena la barra de furia pegando y recibiendo. Luego mantén <b>Transformarse</b> y marca la dirección: sobre tu cabeza aparece el nombre de la forma. Si no es la que quieres, marca otra; al soltar el botón te transformas. La barra pasa a ser el tiempo que te queda; pulsa otra vez para usar el poder.</p>
+    <p>Ciclón, Calavera y Reloj se marcan con dos toques rápidos y el botón ya pulsado.</p>
+    <p><b>Una a la vez:</b> solo puede haber una persona transformada. Mientras dura cambian el fondo y la música; cuando termina, se puede transformar otra. Si te toca esperar, gasta media barra en una habilidad de furia.</p>
+    <p><b>Definitivas:</b> cada ataque <b>distinto</b> que conectes transformado te da una estrella. Con 4 estrellas usas la primera: ↑ + Transformarse. Con 7, o con 4 y menos del 40 % de vida, usas la segunda: ↓ + Transformarse. Cada una sirve una vez por transformación, y al acabar la segunda vuelves a la normalidad.</p><div id="forms" class="stack"></div></section>
+  <section id="tipsT" class="stack"><div id="tips" class="stack">
+    <section class="hs" data-c="Defensa" style="--c:#a4e05a"><h3>Defensa</h3><div class="hg">
+      <article><h4>Cubrirse</h4><p>frena los golpes de frente mientras aguante la barra. El golpe cargado y la llave lo rompen.</p></article>
+      <article><h4>Parry</h4><p>pulsa cubrirse cuando el golpe está por tocarte. Un toque justo antes lo para sin gastar guardia. En el último instante es <b>perfecto</b>: devuelve balas, cohetes y ondas, y aturde a quien te pegó. Si machacas el botón no cuenta.</p></article>
+      <article><h4>Rodar</h4><p>esquiva todo y apaga el fuego.</p></article>
+      <article><h4>Escapar de un combo</h4><p>mientras te pegan, toca direcciones muchas veces. Cada toque te mueve un poco y, desde el tercer golpe, con cuatro toques te sueltas. Se recarga en 5 segundos.</p></article>
+      <article><h4>Volando por un golpe</h4><p>mantén una dirección para cambiar hacia dónde caes. Pulsa cubrirse o saltar justo antes de tocar el suelo y te levantas al instante.</p></article>
+      <article><h4>Firmeza</h4><p>Después de caer derribado, durante unos segundos ningún golpe te vuelve a derribar. Y si pasas unos 2 segundos sin control, te sueltas solo.</p></article>
+      <article><h4>Último esfuerzo</h4><p>con menos del 25 % de vida y sin la furia llena, Transformarse empuja a todos y te cura un poco. Una vez por ronda.</p></article>
+    </div></section>
+    <section class="hs" data-c="Ataque" style="--c:#ff9a6b"><h3>Ataque</h3><div class="hg">
+      <article><h4>Remate especial</h4><p>conecta 4 golpes seguidos a un rival con 25 % de vida o menos y, enseguida, pulsa Lanzar (o golpe y patada juntos). Sin el combo no sale. Cada luchador y cada transformación tiene cuatro ejecuciones propias: con ↑ sale la primera, con ↓ la segunda, con la dirección contraria al rival la tercera, hacia el rival la cuarta, y sin dirección se turnan.</p></article>
+      <article><h4>Choque de ataques</h4><p>si tú y tu rival lanzan un ataque fuerte a la vez, pulsen los botones que salen en pantalla. Gana quien complete más.</p></article>
+      <article><h4>Combo mixto</h4><p>conecta cuatro ataques distintos seguidos y tu próximo especial pega más.</p></article>
+      <article><h4>Recarga</h4><p>las habilidades más fuertes tardan unos segundos en volver. Bajo tu marcador ves cuánto falta.</p></article>
+    </div></section>
+    <section class="hs" data-c="Armas y objetos" style="--c:#ffe45c"><h3>Armas y objetos</h3><div class="hg">
+      <article><h4>Armas</h4><p>se recogen solas si tienes el hueco libre. Agáchate para cambiar y usa Soltar arma para pelear con los puños. Mantén disparar y usa arriba o abajo para apuntar.</p></article>
+      <article><h4>Armas combinadas</h4><p>con un arma en la mano, los especiales pegan más y la Onda atraviesa. Con un arma de fuego, la Voltereta dispara.</p></article>
+      <article><h4>Llave y cajas</h4><p>agáchate y golpea pegado a un rival para lanzarlo, o junto a una caja, barril, llanta o bombona para levantarla. Sin granadas, el botón de lanzar también agarra.</p></article>
+      <article><h4>Comida</h4><p>la torta te cura, el chile llena parte de tu furia y el café te acelera 8 segundos.</p></article>
+    </div></section>
+    <section class="hs" data-c="Mapa" style="--c:#8fd8ff"><h3>Mapa</h3><div class="hg">
+      <article><h4>Mecanismos</h4><p>golpea o dispara a los botones rojos y al gong para activarlos. Agáchate sobre un cañón para salir volando. Los portales del mismo color están unidos. Cuidado con la prensa, el láser y las púas.</p></article>
+      <article><h4>Suelo que se rompe</h4><p>se elige junto al mapa. Lo abren las explosiones, las balas, el mazo, el ancla y ataques como plancha, taladro, terremoto y meteoro. Si atraviesas el suelo, mueres.</p></article>
+      <article><h4>Agachado + saltar</h4><p>baja de una plataforma.</p></article>
+      <article><h4>Agua</h4><p>salta para salir, que hay pirañas.</p></article>
+      <article><h4>Lava</h4><p>te lanza hacia arriba y quema.</p></article>
+    </div></section>
+    <section class="hs" data-c="Reglas y chat" style="--c:#c79bff"><h3>Reglas y chat</h3><div class="hg">
+      <article><h4>Muerte súbita</h4><p>si la ronda pasa de 90 segundos, todos los golpes pegan más.</p></article>
+      <article><h4>Chat</h4><p>en línea, pulsa Enter durante la pelea (o el botón Chat), escribe y pulsa Enter otra vez. Toca el nombre de alguien para silenciarlo. Un mensaje inapropiado cierra tu chat 5 minutos o más.</p></article>
+    </div></section>
+  </div></section>
+  <div class="row"><button class="go" id="ctlok">Listo</button><button id="ctlreset">Restablecer teclas</button></div>
+</div></div>
+<script src="js/lib/matter.min.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/idioma.js"></script>
+<script src="js/crazy.js"></script>
+<script src="js/sonido.js"></script>
+<script src="js/entrada.js"></script>
+<script src="js/red.js"></script>
+<script src="js/mundo.js"></script>
+<script src="js/mecanismos.js"></script>
+<script src="js/suelo.js"></script>
+<script src="js/objetos.js"></script>
+<script src="js/luchadores.js"></script>
+<script src="js/especiales.js"></script>
+<script src="js/formas.js"></script>
+<script src="js/definitivas.js"></script>
+<script src="js/formas2.js"></script>
+<script src="js/furia.js"></script>
+<script src="js/musica.js"></script>
+<script src="js/formas3.js"></script>
+<script src="js/bots.js"></script>
+<script src="js/modos.js"></script>
+<script src="js/combate.js"></script>
+<script src="js/remates.js"></script>
+<script src="js/remates2.js"></script>
+<script src="js/remates3.js"></script>
+<script src="js/remates4.js"></script>
+<script src="js/remates5.js"></script>
+<script src="js/paso.js"></script>
+<script src="js/partida.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/escenario.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/tactil.js"></script>
+<script src="js/salon.js"></script>
+<script src="js/amigos.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/revancha.js"></script>
+<script src="js/guia.js"></script>
+<script src="js/ayuda.js"></script>
+<script src="js/mando.js"></script>
+<script src="js/privado.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/app.js"></script>
+<script src="js/version.js"></script>
+</body>
+</html>
