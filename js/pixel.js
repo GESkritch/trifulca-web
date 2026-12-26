@@ -132,16 +132,21 @@ function zHead(z,R,o,t){const{A,B,C,form}=o,w=Math.sin(t*14)*2;
  if(form==='calavera'){z.r('#1a0d16',-2.5,-6,6.6,7.4);z.r('#1a0d16',5.4,-6,6.6,7.4);z.r('#ff9d1c',-.4,-4,2.6,2.8);z.r('#ff9d1c',7.6,-4,2.6,2.8);z.r('#1a0d16',3.6,2.4,2.2,2.2);for(let k=0;k<4;k++)z.r('#1a0d16',-1+k*3,6,1.2,4);for(let k=0;k<5;k++)z.e(k%2?'#ffc94d':'#ff8a1f',-10+k*5,-11-(k%2?1.5:0)-(k===2?2:0),3.6,3.4)}
  if(form==='reloj'){z.e('#fff1c4',-6,0,4.6,4.6);z.l([-6,0,-6+Math.sin(t*3)*3.4,-Math.cos(t*3)*3.4],.7,'#1a0d16',0);z.r('#c9973a',-2.4,-12,4.8,4)}
  if(form==='mariachi'){z.p('#1d1d29',-24,-8,-19,-14,19,-14,24,-8,17,-10,-17,-10);z.r('#ffd34d',-22,-10,44,2);z.p('#1d1d29',-10,-13,-6,-27,6,-27,10,-13);z.r('#ffd34d',-9,-16,18,3);z.r('#1a0d16',3,4,8,2)}}
-const looks=f=>{const R=ROSTER[f.who],ice=f.frz>0,O=f.form&&FORM[f.form].look;return{form:f.form,A:ice?'#a9e8ff':O?O[0]:R.a,B:O?O[1]:R.b,C:O?O[2]:R.c,skin:ice?'#8fd0ea':O?O[3]:'#c98258',dead:f.dead,hurt:f.ko>0||f.stun>.2,yell:!!f.atk}};
+const looks=f=>{const R=ROSTER[f.who],ice=f.frz>0;if(f.rag&&f.rag.char)return{form:'',A:'#2a2026',B:'#1a1218',C:'#17101a',skin:'#3a2c30',dead:1,hurt:1,yell:false};const O=f.form&&FORM[f.form].look;return{form:f.form,A:ice?'#a9e8ff':O?O[0]:R.a,B:O?O[1]:R.b,C:O?O[2]:R.c,skin:ice?'#8fd0ea':O?O[3]:'#c98258',dead:f.dead,hurt:f.ko>0||f.stun>.2,yell:!!f.atk}};
 /* pc: dibuja solo esa pieza suelta; sin pc, el cuerpo sin las piezas que perdió */
-function zRag(z,f,t,pc){const R=ROSTER[f.who],o=looks(f),{A,B,skin}=o,P=f.rag.p,k=f.scale,cut=f.rag.cut||0,n=P[1],h=P[2],on=b=>pc?pc===b:!(cut&b),c0=pc?P[LIMB[pc][0]]:h,ax=h.x-n.x,ay=h.y-n.y,s=-f.face*.55;
- const L=(b,a,c,d)=>pc?[P[c].x,P[c].y,(P[c].x+P[d].x)/2,(P[c].y+P[d].y)/2,P[d].x,P[d].y]:[P[a].x,P[a].y,P[c].x,P[c].y,P[d].x,P[d].y],dot=(p,r,c)=>z.l([p.x,p.y,p.x+.1,p.y],r,c);
- z.tr(-c0.x,-c0.y);if(!pc)z.p(R.c,n.x,n.y,n.x+ax*.5-ay*s,n.y+ay*.5+ax*s,h.x+ax*.7-ay*s*1.2,h.y+ay*.7+ax*s*1.2,h.x+ax*.5,h.y+ay*.5);
- if(on(4)){z.l(L(4,1,5,6),3*k,skin);if(pc)dot(P[5],3.2*k,BLOOD[0])}if(on(16)){z.l(L(16,2,9,10),3.6*k,A);dot(P[10],4*k,B);if(pc)dot(P[9],3.8*k,BLOOD[0])}
- if(!pc){z.l([n.x,n.y,h.x,h.y],7.5*k,skin);z.l([n.x+ax*.75,n.y+ay*.75,h.x,h.y],7.5*k,A,0);if(cut&7)dot(n,5*k,BLOOD[0]);if(cut&24)dot(h,5*k,BLOOD[0])}
- if(on(8)){z.l(L(8,2,7,8),3.6*k,A);dot(P[8],4*k,B);if(pc)dot(P[7],3.8*k,BLOOD[0])}
- if(on(1)){const a=pc?(f.rag.spin=(f.rag.spin||0)+clamp((P[0].x-P[0].ox)*.05,-.3,.3)):Math.atan2(P[0].y-n.y,P[0].x-n.x)+Math.PI/2;z.push();z.tr(P[0].x,P[0].y);z.rot(a);z.sc(f.face*k,k);o.hurt=1;if(pc)z.e(BLOOD[0],0,11,6,4);zHead(z,R,o,t);z.pop()}
- if(on(2)){z.l(L(2,1,3,4),3.3*k,skin);dot(P[4],4*k,B);if(pc)dot(P[3],3.4*k,BLOOD[0])}}
+function zRag(z,f,t,pc){const R=ROSTER[f.who],o=looks(f),{A,B,skin}=o,P=f.rag.p,k=f.scale,cut=f.rag.cut||0,n=P[1],h=P[2],W=cut&32,q=pc===32?0:pc,on=b=>q?q===b:!(cut&b)&&(pc?b<8:!W||b>4),c0=pc?P[LIMB[pc][0]]:h,s=-f.face*.55;let ax=h.x-n.x,ay=h.y-n.y,m=1.7;
+ /* partido en dos, cada mitad se orienta con lo que le queda: la cabeza o las rodillas */
+ if(cut&32){const u=pc===32,g=u?(cut&1?null:[n.x-P[0].x,n.y-P[0].y]):(cut&24)===24?null:[P[cut&8?9:7].x-h.x,P[cut&8?9:7].y-h.y],D=g?Math.hypot(...g)||1:1;m=1.1;ax=(g?g[0]/D:f.face)*18*k;ay=(g?g[1]/D:.1)*18*k}
+ 
+ const L=(b,a,c,d)=>q?[P[c].x,P[c].y,(P[c].x+P[d].x)/2,(P[c].y+P[d].y)/2,P[d].x,P[d].y]:[P[a].x,P[a].y,P[c].x,P[c].y,P[d].x,P[d].y],dot=(p,r,c)=>z.l([p.x,p.y,p.x+.1,p.y],r,c),red=(p,r)=>{const g=f.rag.char?'#2a2026':BLOOD[0];dot(p,r,g);z.l([p.x,p.y,p.x+.1,p.y],r*.42,'#fff1dc',0)};
+ z.tr(-c0.x,-c0.y);if(!q&&(pc||!W))z.p(o.C,n.x,n.y,n.x+ax*.5-ay*s,n.y+ay*.5+ax*s,n.x+ax*m-ay*s*1.2,n.y+ay*m+ax*s*1.2,n.x+ax*(m-.2),n.y+ay*(m-.2));
+ if(on(4)){z.l(L(4,1,5,6),3*k,skin);if(q)red(P[5],3.2*k)}if(on(16)){z.l(L(16,2,9,10),3.6*k,A);dot(P[10],4*k,B);if(q)red(P[9],3.8*k)}
+ if(pc===32){/* la mitad de arriba, con lo que cuelga */const X=n.x+ax*.6,Y=n.y+ay*.6;for(const d of[-1,1])z.l([X+d*2,Y,X+ax*.3+d*4+Math.sin(t*5+d)*2,Y+ay*.3+3,X+ax*.45+d*2,Y+ay*.5+5],1.6*k,d>0?'#e0707f':'#a83248');z.l([n.x,n.y,X,Y],7.5*k,skin);red({x:X,y:Y},5.4*k);if(cut&7)red(n,5*k)}
+ else if(!q&&W){z.l([h.x-ax*.12,h.y-ay*.12,h.x,h.y],7.5*k,A);red({x:h.x-ax*.2,y:h.y-ay*.2},5.4*k);if(cut&24)red(h,5*k)}
+ else if(!q){z.l([n.x,n.y,h.x,h.y],7.5*k,skin);z.l([n.x+ax*.75,n.y+ay*.75,h.x,h.y],7.5*k,A,0);if(cut&7)red(n,5*k);if(cut&24)red(h,5*k)}
+ if(on(8)){z.l(L(8,2,7,8),3.6*k,A);dot(P[8],4*k,B);if(q)red(P[7],3.8*k)}
+ if(on(1)){const a=q?(f.rag.spin=(f.rag.spin||0)+clamp((P[0].x-P[0].ox)*.05,-.3,.3)):Math.atan2(P[0].y-n.y,P[0].x-n.x)+Math.PI/2;z.push();z.tr(P[0].x,P[0].y);z.rot(a);z.sc(f.face*k,k);o.hurt=1;if(q)z.e(BLOOD[0],0,11,6,4);zHead(z,R,o,t);z.pop()}
+ if(on(2)){z.l(L(2,1,3,4),3.3*k,skin);dot(P[4],4*k,B);if(q)red(P[3],3.4*k)}}
 function zF(z,f,t){
  z.white=f.flash>0?1:0;if(f.rag){zRag(z,f,t);return}
  const R=ROSTER[f.who],o=looks(f),{A,B,C,skin}=o,at=f.atk,ak=at?at.k:'',q=at?clamp(at.t/at.d,0,1):0,carry=f.hold||f.holdF;

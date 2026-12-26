@@ -44,6 +44,7 @@ function drawWorld(ox,oy,bw,bh){
   else if(S)for(let i=0;i<34;i++){const px=(((i*61-ox+Math.sin(time*2+i)*6)%bw)+bw)%bw|0,py=bh-((i*37+time*(24+i%5*9))%bh)|0;R(c[i&1],px,py,1+(i%3===0),1+(i%3===0))}}}
  // sombras
  b.fillStyle='rgba(20,8,18,.3)';for(const f of F)if(f.ground&&!f.rag)b.fillRect(X(f.x)-8,Y(f.y),16,1);
+ gibDraw(X,Y,R);
  for(const c of crates){S(spr('o'+c.k+'_'+ang(c.a),60,q=>{q.rot(ang(c.a)/32*TAU);OBART[c.k](q)}),c.x,c.y);if(c.fuse||c.fly)if(time*14%2<1)S(spr('w'+c.k+'_'+ang(c.a),60,q=>{q.white=1;q.rot(ang(c.a)/32*TAU);OBART[c.k](q)}),c.x,c.y)}
  for(const i of items){if(i.t>27&&Math.sin(time*20)>0)continue;const y=i.y-14+(i.ground?Math.sin(time*4+i.x)*2:0),long=i.k==='gun'||i.k==='mel';
   if(i.para){const c=spr('para',40,q=>{q.p('#ff6f9f',-26,8,-20,-8,0,-16,20,-8,26,8);q.p('#ffe45c',-8,8,-7,-14,7,-14,8,8);q.r('#ffffff',-25,8,2,3);q.r('#ffffff',23,8,2,3)});S(c,i.x,y-42);for(const s of[-1,1])for(let k=0;k<14;k++)R('#fff1dc',X(i.x+s*(24-k*1.6)),Y(y-34+k*2),1,1)}
@@ -52,7 +53,7 @@ function drawWorld(ox,oy,bw,bh){
  const me=meF(),hue=f=>me?f===me?'#ffffff':f.team===me.team?'#3df0b4':'#ff3b4e':f.human!==undefined?PC[f.human]:null;
  const FD={X,Y,R},fig=f0=>{const fq=fatFig(f0),f=fq?fq.f:f0;if(fq&&fq.hide)return;const hx=f.rag?f.rag.p[2].x:f.x,hy=f.rag?f.rag.p[2].y:f.y;if(f.rag&&f.rag.gone||hy>H+200)return;/* fuera de cámara no se pinta */if(!(f.rag&&f.rag.cut)&&(X(hx)<-ZM||X(hx)>bw+ZM||Y(hy)<-ZM||Y(hy)>bh+ZN))return;const cy=f.rag?ZM:ZM+34;Z.begin(ZM,cy);if(fq){if(fq.rot){Z.tr(0,-26);Z.rot(fq.rot);Z.tr(0,26)}Z.sc(fq.sx??1,fq.sy??1)}if(fq&&fq.skel){Z.sc(f.face*f.scale,f.scale);zSkel(Z)}else zF(Z,f,time);if(fq&&fq.tint&&!fq.skel)ztint(...fq.tint);Z.end();if(!f.dead&&!demo()&&!fq){const c=hue(f);if(c)Z.halo(c)}
   if(uaIs(f,'sombra')&&!f.dead)b.globalAlpha=f.human===(net.role?net.slot:f.human)?.4:.08;
-  if(f.inv>0&&f.rollT<=0&&!f.rag&&Math.sin(time*50)>0)b.globalAlpha=.5;Z.blit(b,X(hx),Y(hy),ZM,cy);b.globalAlpha=1;if(f.rag&&f.rag.cut)for(const c of CUTS)if(f.rag.cut&c){const p=f.rag.p[LIMB[c][0]];if(p.y>H+100)continue;Z.begin(ZM,ZM);zRag(Z,f,time,c);Z.end();Z.blit(b,X(p.x),Y(p.y))}};
+  if(f.inv>0&&f.rollT<=0&&!f.rag&&Math.sin(time*50)>0)b.globalAlpha=.5;Z.blit(b,X(hx),Y(hy),ZM,cy);b.globalAlpha=1;if(f.rag&&f.rag.cut)for(const c of PIE)if(f.rag.cut&c&&!(c===1&&f.rag.hb)){const p=f.rag.p[LIMB[c][0]];if(p.y>H+100)continue;Z.begin(ZM,ZM);zRag(Z,f,time,c);Z.end();Z.blit(b,X(p.x),Y(p.y))}};
  fatDim(FD,bw,bh);for(const f of F)if(f.dead)fig(f);if(!fatSee())fatBack(FD,bw,bh);
  const FO=me?[...F].sort((a,b)=>(a===me)-(b===me)):[...F];/* la ejecución va al frente, con el resto a oscuras */if(fatV())FO.sort((a,b)=>(a===lance.a||a===lance.b)-(b===lance.a||b===lance.b)||(a===lance.a)-(b===lance.a));let fb=fatSee();for(const f of FO)if(!f.dead){if(fb&&(f===lance.a||f===lance.b)){fb=false;fatBack(FD,bw,bh)}
   if(f.aiming>0&&f.gun&&f.human!==undefined&&!demo()){const dx=Math.cos(f.aim)*f.face,dy=-Math.sin(f.aim);for(let d=46;d<250;d+=14)R('#fff1dc',X(f.x+dx*d),Y(f.y+hand(f)+dy*d),2,2)}

@@ -14,11 +14,12 @@ const NOMEL=['motosierra','fuego','veneno','rayo','llamarada','pisotón','imán'
 function hurt(f,d,src,kx=0,ky=0,ko=0,how=''){
  if(guest()||f.dead||f.inv>0||f.cl||phase==='intro')return false;
  if(src&&src!==f&&src.team===f.team)return false;
- d*=.8*fm(f).def*(match.sud?1.6:1);if(src&&src!==f)d*=fm(src).dmg*(uaIs(src,'coloso')?1.3:uaIs(src,'sombra')?1.6:1);if(f.dom>0&&!['lava','zona','pirañas'].includes(how))d*=.5;if(uaIs(f,'hierro')&&src!==f){parFx(f,2,src);return false}if(src)d*=src.human===undefined?DIFF[src.diff??cfg.diff].dm*src.pow:1;
+ const d0=d,kx0=kx,ky0=ky,ko0=ko;d*=.8*fm(f).def*(match.sud?1.6:1);if(src&&src!==f)d*=fm(src).dmg*(uaIs(src,'coloso')?1.3:uaIs(src,'sombra')?1.6:1);if(f.dom>0&&!['lava','zona','pirañas'].includes(how))d*=.5;if(uaIs(f,'hierro')&&src!==f){parFx(f,2,src);return false}if(src)d*=src.human===undefined?DIFF[src.diff??cfg.diff].dm*src.pow:1;
  if(f.blk&&!['fuego','lava','pirañas','señal'].includes(how)){const from=src&&src!==f&&how!=='explosión'?Math.sign(src.x-f.x):-Math.sign(kx);
   const pr=parry(f,from);if(pr){parFx(f,pr,src);return false}
   if(!from||from===f.face){const heavy=src&&src.atk&&(src.atk.k==='cargado'||src.atk.k==='demoledora');
    f.sta-=d*1.6+(heavy?100:0);if(src&&src.atk&&(src.atk.k==='patada'||src.atk.k==='taladro')){src.vx=-src.face*300;src.vy=-230;src.atk=null;src.stun=.34}if(f.sta>0){d*=.18;kx*=.35;ky=0;ko=0;sfx('clang');part(f.x+f.face*16,f.y-36,4,'#fff3c4',220)}else{f.sta=0;f.stun=1;f.blk=false;pop(f.x,f.y-72,'¡Guardia rota!','#ff8a7a')}}}
+ const bk=hitKeep(f,d0,src,kx0,ky0,ko0,how);
  const mel=src&&src!==f&&(src.atk&&!NOMEL.includes(how)||how==='onda'||how==='cadena'),mv=mel?(src.atk?src.atk.k:how):'';let stale=1;
  if(mel){f.cbN=f.cbT>0&&f.cbS===src?f.cbN+1:1;f.cbS=src;f.cbT=1.1;d*=Math.max(.45,1.1-.1*f.cbN);if(f.cbN>1&&rul()!=='armas')pop(f.x-src.face*30,f.y-92,f.cbN+' golpes','#ffe45c');
   // repetir el mismo ataque lo debilita; variar lo recupera
@@ -31,7 +32,7 @@ function hurt(f,d,src,kx=0,ky=0,ko=0,how=''){
  if(ko&&!(f.boss&&Math.random()<.6)){f.ko=.75;f.rollT=0;f.atk=null;f.thrown=src}else if(d>4&&!arm&&!(f.firm>0)){f.stun=Math.max(f.stun,.12)}
  if(mel&&f.cbN>=REMN&&f.hp>0&&f.hp<=f.max*REMH){f.remB=src;f.remT=1.6}
  if(mel&&f.cbN>=9){f.inv=.8;f.cbN=0}
- if(f.hp<=0)kill(f,how);return true}
+ if(f.hp<=0)kill(f,how);hitSave(f,bk);return true}
 function kill(f,how){if(f.dead||calRev(f))return;const by=f.hitT>0?f.hitBy:null;if(f.hold)letGo(f,0,0);f.blk=false;f.dead=true;f.how=how;f.hp=0;f.deadT=0;f.climb=null;f.vy=Math.min(f.vy,-300);f.spin=rnd(6,12)*(f.vx<0?-1:1);
  if(by&&by!==f)by.kills++;feed.unshift({a:by&&by!==f?by.name:null,b:f.name,how,t:0});ev('f',by&&by!==f?by.name:'',f.name,how);feed.length=Math.min(4,feed.length);sfx('die');
  const c=ROSTER[f.who];part(f.x,f.y-30,26,[c.a,c.b,c.c,'#fff'],420,{shape:1,vy:-150});
@@ -40,7 +41,7 @@ function toss(f,k){const it=k==='gun'?mkItem('gun',f.gun,f.x,f.y-30,f.ammo):mkIt
 function boomFx(x,y,r,k){
  const C=[['#fff3c4','#ffb020','#ff5a1f','#8e2a22'],['#ffe45c','#ff6f9f','#35d0ba','#fff'],['#ff4d5e','#ffd0d5','#3f9a48','#23202a'],['#e8fbff','#a9e8ff','#4a8fb5','#fff']][k]||['#fff'];
  shake=Math.min(22,shake+14*r/115);scorch(x,y,r);part(x,y,34,C,560,{g:300,r:1.8});if(k===1)part(x,y,36,C,640,{g:200,life:1.6});part(x,y,12,'#5b4650',180,{g:-120,r:3.5,life:1.6});parts.push({x,y,vx:0,vy:0,t:0,life:.22,ring:r,col:'#fff'});
- for(const f of F)if(f.rag)for(const p of f.rag.p){const dx=p.x-x,dy=p.y-y,q=Math.hypot(dx,dy)||1;if(q<r*1.4){const z=(1-q/(r*1.4))*17;p.ox-=dx/q*z;p.oy-=dy/q*z-z*.5}}}
+ for(const f of F)if(f.rag){if(f.dead&&Math.hypot(f.rag.p[2].x-x,f.rag.p[2].y-y)<r)for(let i=0;i<3;i++){f.rag.dt=-9;despiece(f,70,rnd(-9,9))}for(const p of f.rag.p){const dx=p.x-x,dy=p.y-y,q=Math.hypot(dx,dy)||1;if(q<r*1.4){const z=(1-q/(r*1.4))*17;p.ox-=dx/q*z;p.oy-=dy/q*z-z*.5}}}}
 function explode(x,y,r,d,src,k=0){
  ev('x',R0(x),R0(y),r,k);quiet(()=>{sfx('boom');boomFx(x,y,r,k)});const hole=()=>digAt(x,y,r*.55,HPC);
  for(const f of alive()){const dx=f.x-x,dy=f.y-27-y,q=Math.hypot(dx,dy);if(q<r+20&&los(x,y-4,f.x,f.y-27)){const k=1-Math.min(.75,q/(r+20)*.75),m=q||1;const h0=f.hitBy;if(hurt(f,d*k,src,dx/m*600*k,-280-320*k,1,'explosión')&&src===f)f.hitBy=h0}}
@@ -61,7 +62,7 @@ function fire(f){
  if(f.ammo<=0){pop(f.x,f.y-70,'¡Sin balas!');f.gun=null;part(f.x,f.y-34,3,'#4b4550',180,{shape:1});sfx('empty')}}
 let hs=0;const HOW={patadon:'patadón',rafaga:'ráfaga',volcan:'volcán',aereo:'golpe aéreo',luna:'patada luna'};
 function meleeHit(f,d,reach,k,ko,how,lift=ko?-300:-120){
- if(guest()||!f.atk)return 0;let any=0;const HS=f.atk.hit;const x0=f.x-f.face*6,x1=f.x+f.face*reach*f.scale,a=Math.min(x0,x1),b=Math.max(x0,x1),y0=f.y-66*f.scale,y1=f.y+(f.atk.k==='aereo'?34:6);
+ if(!f.atk)return 0;if(guest())return hitPred(f,reach);let any=0;const HS=f.atk.hit;const x0=f.x-f.face*6,x1=f.x+f.face*reach*f.scale,a=Math.min(x0,x1),b=Math.max(x0,x1),y0=f.y-66*f.scale,y1=f.y+(f.atk.k==='aereo'?34:6);
  for(const t of F)if(!t.dead&&foe(f,t)&&!HS.has(t)&&t.x+14*t.scale>a&&t.x-14*t.scale<b&&t.y>y0&&t.y-t.h*t.scale<y1){HS.add(t);if(hurt(t,d,f,f.face*k,ko?Math.min(lift,-200):lift,ko,how)){any=1;if(state==='play')hs=ko?.07:.03;if(!t.blk&&!ko&&!armOf(t)&&(!f.atk||f.atk.k!=='arma')&&rul()!=='armas')t.stun=Math.max(t.stun,.36-.05*Math.min(4,f.stl.filter(x=>f.atk&&x===f.atk.k&&x!=='puño').length));if(f.mel&&MEL[f.mel].ice&&f.atk&&f.atk.k==='arma')t.frz=1.8;part(t.x-f.face*8,t.y-34,ko?12:6,['#fff','#ffe45c'],320,{shape:2,g:0,life:.5});if(ko){shake=Math.max(shake,7)}}}
  for(const c of[...crates])if(!c.held&&!HS.has(c)&&c.x+c.w/2>a&&c.x-c.w/2<b&&c.y+c.h/2>y0&&c.y-c.h/2<y1&&(c.x-f.x)*f.face>-8){HS.add(c);c.src=f;c.srcT=1.6;kick(c,f.face*(180+k*.75),ko?Math.min(-170,lift*.8):-90,f.face*.05);hitCrate(c,d,f);any=1}
  for(const m of bombs)if(m.x>a-10&&m.x<b+10&&m.y>y0-10&&m.y<y1+10&&!HS.has(m)){HS.add(m);m.vx=f.face*620;m.vy=-260;m.src=f;m.st=m.on=m.arm=0;any=1}
@@ -227,7 +228,7 @@ function stepRag(f,dt,pin){const R=f.rag,k=f.scale,P=R.p;if(R.still>40&&!pin&&Ma
  for(const p of P){let vx=clamp((p.x-p.ox)*.995,-24,24),vy=clamp((p.y-p.oy)*.995,-24,24),gr=G*dt*dt;if(p.y>liq){vx*=.88;vy*=.84;gr*=.16;R.wet=(R.wet||0)+dt/11}
   mv+=Math.abs(vx)+Math.abs(vy);p.py=p.y;p.ox=p.x;p.oy=p.y;p.x+=vx;p.y+=vy+gr}
  if(R.wet>0&&!R.sp){R.sp=1;quiet(()=>splash(P[2].x,20))}if(R.wet>2.2&&!pin)R.gone=1;
- for(let it=0;it<6;it++){for(const[a,b,l,min]of RS){if(R.cut&&R.cut&(limbOf(a)^limbOf(b)))continue;const A=P[a],B=P[b],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.01,L=l*k;if(min&&d>=L)continue;const q=(d-L)/d*.5,x=dx*q,y=dy*q;A.x+=x;A.y+=y;B.x-=x;B.y-=y}
+ for(let it=0;it<6;it++){for(const[a,b,l,min]of RS){if(R.cut&&sueltas(R,a,b))continue;const A=P[a],B=P[b],dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||.01,L=l*k;if(min&&d>=L)continue;const q=(d-L)/d*.5,x=dx*q,y=dy*q;A.x+=x;A.y+=y;B.x-=x;B.y-=y}
   if(it%2)P.forEach((p,i)=>ragHit(p,p.py,RR[i]*k))}
  if(pin){const h=P[2],dx=pin.x-h.x,dy=pin.y-9*k-h.y,z=Math.hypot(dx,dy)>90?1:.3;for(const p of P){p.x+=dx*z;p.ox+=dx*z;p.y+=dy*z;p.oy+=dy*z;p.py=p.y}}
  R.still=mv<5&&!(R.wet>0)?R.still+1:0}

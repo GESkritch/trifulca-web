@@ -58,9 +58,4 @@ function parFx(f,k,src){const x=f.x+f.face*18,y=f.y-36;
    Al morir se sueltan uniones del muñeco. Bits: 1 cabeza, 2 y 4 brazos, 8 y 16 piernas. */
 const LIMB={1:[0],2:[3,4],4:[5,6],8:[7,8],16:[9,10]},STUMP={1:1,2:1,4:1,8:2,16:2},CUTS=[1,2,4,8,16],BLOOD=['#c81e2c','#8e1220','#e8404a'];
 const limbOf=i=>i===0?1:i===3||i===4?2:i===5||i===6?4:i===7||i===8?8:i>8?16:0;
-function dismember(f){if(fatEnd(f))return;const h=f.how||'';if(!cfg.gore||demo()||f.y>H+100||!h||['caída','vacío','fuego','veneno','lava'].includes(h))return;
- const n=['explosión','definitiva','prensa','meteoro','megaonda','pirañas'].includes(h)?3+(Math.random()*3|0):['machete','sable','motosierra','escopeta','recortada','rifle','magnum','ancla','bumerán','lanzadiscos'].includes(h)?2:1;
- const L=[...CUTS].sort(()=>Math.random()-.5);if(n===2&&Math.random()<.6)L.unshift(...L.splice(L.indexOf(1),1));const R=f.rag;R.cut=0;for(const b of L.slice(0,n)){R.cut|=b;const vx=f.vx*.004+rnd(-5,5),vy=-rnd(3,9);for(const i of LIMB[b]){R.p[i].ox-=vx;R.p[i].oy-=vy}const s=R.p[STUMP[b]];quiet(()=>part(s.x,s.y,9,BLOOD,320,{vx:vx*30,vy:-120,life:1.2}))}
- R.bleed=1.6;quiet(()=>sfx('corte'))}
-function bleed(f,dt){const R=f.rag;if(!(R.bleed>0))return;R.bleed-=dt;for(const b of CUTS)if(R.cut&b&&Math.random()<R.bleed*.4){const s=R.p[STUMP[b]],l=R.p[LIMB[b][0]];quiet(()=>{part(s.x,s.y,1,BLOOD,90,{life:1.1});part(l.x,l.y,1,BLOOD,70,{life:1.1})});
-  if(worldX&&Math.random()<.5)for(const p of[s,l])if(p.y<H){worldX.fillStyle=pick(BLOOD);for(let k=0;k<4;k++)worldX.fillRect(LX+p.x/2+rnd(-6,6)|0,LY+p.y/2+rnd(0,7)|0,Math.random()<.3?2:1,1)}}}
+/* el resto está en restos.js */

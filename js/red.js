@@ -91,7 +91,9 @@ function rxGuest(p,r){
  if(q<m.last&&m.last-q<600)return;m.last=q;
  if(m.cnt)ACT.forEach(([a],i)=>{if(c[i]!==m.cnt[i]){if(!(bits>>i&1))m.pulse[a]=2;else if(m.bits>>i&1)m.gap[a]=1}});
  if(B&32768&&state==='play'){if(!m.cod)doubleHp(F.find(f=>f.human===p.slot));m.cod=1}else m.cod=0;
- m.cnt=c;m.bits=bits;m.ack=q;m.age=0}
+ m.cnt=c;m.bits=bits;m.ack=q;m.age=0;
+ /* qué instante de la pelea estaba viendo al mandar esto: de ahí sale su retraso (rebobina.js) */
+ if(r.left>=4&&state==='play'){const l=time-r.f32();if(l>-.1&&l<.6)m.lag=m.lag===undefined?l:m.lag+(l-m.lag)*.1}}
 function remoteInp(slot){const o={},p=[...net.peers.values()].find(p=>p.slot===slot);if(!p)return o;const m=p.rem,old=performance.now()-p.lastRx>1000;if(m.age<12)m.age++;
  ACT.forEach(([a],i)=>{if(m.gap[a]>0){m.gap[a]--;o[a]=false}else{o[a]=!old&&!!(m.bits>>i&1)||m.pulse[a]>0;if(m.pulse[a]>0)m.pulse[a]--}});return o}
 const GK=Object.keys(GUN),MK=Object.keys(MEL),NK=Object.keys(NADE),KK=['gun','mel','nade','hp'],AK=['puño','patada','arma','llave','gancho','barrida','embestida','cargado','plancha','patadon','onda','mega','cohetazo','remolino','cometa','suplex','terremoto','tormenta','poder','meteoro','codazo','hacha','giro','martillo','aereo','cabezazo','luna','tijera','sombrazo','rafaga','volcan','sierra','bicicleta','taladro','zarpazo','cadena','muro','respiro','voltereta','demoledora','contra','agarre','esfuerzo','paredon','clon','viento','titan','domo'],PH=['intro','fight','rest','over','done'],MODES=['duelo','equipo','superv','versus','jefe','rey'];
@@ -106,7 +108,7 @@ function ev(k,...a){if(net.role!=='h'||state!=='play'||evMute||evs.length>150)re
  else if(k==='x'){w.i16(a[0]);w.i16(a[1]);w.u8(a[2]);w.u8(a[3])}else if(k==='b'){w.i16(a[0]);w.i16(a[1]);w.u8(a[2])}else for(const s of a)w.str(s);
  evs.push({id:++evN,t:performance.now(),b:w.out()})}
 function rxEvent(r,play){const k=r.u8(),own=r.u8()-1,mine=own===net.slot,hex=()=>'#'+[r.u8(),r.u8(),r.u8()].map(x=>x.toString(16).padStart(2,'0')).join('');
- if(k===0){const n=SKIN()[r.u8()];if(play&&n&&!mine)sfx(n)}
+ if(k===0){const n=SKIN()[r.u8()];if(play&&n&&!mine&&!hitEcho(n))sfx(n)}
  else if(k===1){const x=r.i16(),y=r.i16(),n=r.u8(),C=Array.from({length:Math.min(3,r.u8())},hex),sp=r.u8()*4,o={vx:r.i8()*8,vy:r.i8()*8,g:r.i8()*10,life:r.u8()/40,shape:n>>6,r:r.u8()/40};if(play&&!mine&&C.length)part(x,y,n&63,C,sp,o)}
  else if(k===2){const x=r.i16(),y=r.i16(),s=r.str(),c=hex();if(play)pop(x,y,s,c)}
  else if(k===3){const x=r.i16(),y=r.i16(),R=r.u8(),z=r.u8();if(play){sfx('boom');boomFx(x,y,R,z)}}
@@ -225,5 +227,5 @@ function netTick(){
   net.t.k0??=net.t.keep;net.t.keep=net.t.k0*(net.peers.size>4?1.5:1);if(now-net.sent<(state==='play'?net.t.rtc&&net.peers.size<3?14:net.t.gap*(net.peers.size>4?1.4:1):200))return;net.sent=now;const b=snapshot();net.bytes+=b.length;net.max=Math.max(net.max,b.length);net.t.send(b);return}
  const bits=ACT.reduce((b,[a],i)=>b|(lastI[a]?1<<i:0),0)|(now<codUntil?32768:0),key=bits+'|'+cnt+'|'+cfg.ch[0],ch=key!==lastKey;if(ch)net.keyT=now;
  if(now-net.sent<(net.t.rtc?/* un botón recién pulsado se repite enseguida por si ese paquete se pierde */ch?8:now-net.keyT<110?15:bits?28:45:ch?net.t.gap:90))return;net.sent=now;lastKey=key;
- sentT[seq%512]=[seq,now];const w=enc(32);w.u8(cfg.ch[0]);w.u32(seq);w.u16(bits);for(const c of cnt)w.u8(c);net.t.send(w.out())}
+ sentT[seq%512]=[seq,now];const w=enc(40);w.u8(cfg.ch[0]);w.u32(seq);w.u16(bits);for(const c of cnt)w.u8(c);w.f32(time);net.t.send(w.out())}
 

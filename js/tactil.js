@@ -2,6 +2,12 @@
 const coarse=matchMedia('(pointer:coarse)').matches;
 const touchOn=()=>{if(!document.body.classList.contains('touch')){document.body.classList.add('touch');padApply()}};
 addEventListener('touchstart',touchOn,{once:true,passive:true});
+/* iPhone y iPad hacen zoom al tocar dos veces o pellizcar aunque la página pida que no. Se frena aquí:
+   en la pelea, siempre; en los menús, solo el segundo toque rápido fuera de botones y campos, para no perder pulsaciones */
+{let last=0;const tap='button,a,input,select,textarea,summary,label,[role=button]';
+ document.addEventListener('touchend',e=>{const q=e.timeStamp-last<400;last=e.timeStamp;const t=e.target.closest?e.target:document.body;if(!e.cancelable)return;if(t.closest('#tpad')||t===$('cv')||q&&!t.closest(tap))e.preventDefault()},{passive:false});
+ document.addEventListener('touchmove',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+ for(const k of['gesturestart','gesturechange','dblclick'])document.addEventListener(k,e=>{if(!(k==='dblclick'&&e.target.closest&&e.target.closest('input,textarea,#clog')))e.preventDefault()},{passive:false})}
 let stickId=null,editing=false,sel=null;
 const PADS=[...$('tpad').querySelectorAll('[data-p]'),$('bar')],padKey=()=>innerHeight>innerWidth?'p':'l',padLay=()=>{const t=cfg.tp||(cfg.tp={});return t[padKey()]||(t[padKey()]={})};
 /* posiciones guardadas como fracción de la pantalla; sin guardar, manda la hoja de estilos */

@@ -6,7 +6,7 @@ const box=(o,s)=>o.x+o.w/2>s.x+.01&&o.x-o.w/2<s.x+s.w-.01&&o.y>s.y+.01&&o.y-o.h<
 function loadMap(i){
  M=MAPS[i];dig=!!(match&&match.dig);solids=M.solids.map(([x,y,w,h])=>({x,y,w,h:floorH(y,h),solid:1,deep:y+h>H||!!M.train}));terrLoad();gearLoad();ults=[];modClear();
  M.st=M.plats.map(([x,y,w])=>({x,y,w}));movers=M.movers.map(m=>({...m,bx:m.x,by:m.y,dx:0,dy:0}));
- crates=[];items=[];shots=[];bombs=[];fires=[];parts=[];floats=[];feed=[];sign=null;mkWorld();hazT=9;drop=4;slow=0;shake=0;
+ crates=[];items=[];shots=[];bombs=[];fires=[];parts=[];floats=[];gibs=[];feed=[];sign=null;mkWorld();hazT=9;drop=4;slow=0;shake=0;
  if(M.nodes)nodes=M.nodes;else{buildNav();M.nodes=nodes}if(paintMap.m!==M.n+dig){paintMap();paintMap.m=M.n+dig}cleanWorld();
  const spots=[...nodes].sort(()=>Math.random()-.5);
  const KS=[0,1,0,3,0,4,2,5,0,1,0,3];
