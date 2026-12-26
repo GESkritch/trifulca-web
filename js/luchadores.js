@@ -14,7 +14,7 @@ const NOMEL=['motosierra','fuego','veneno','rayo','llamarada','pisotón','imán'
 function hurt(f,d,src,kx=0,ky=0,ko=0,how=''){
  if(guest()||f.dead||f.inv>0||f.cl||phase==='intro')return false;
  if(src&&src!==f&&src.team===f.team)return false;
- const d0=d,kx0=kx,ky0=ky,ko0=ko;d*=.8*fm(f).def*(match.sud?1.6:1);if(src&&src!==f)d*=fm(src).dmg*(uaIs(src,'coloso')?1.3:uaIs(src,'sombra')?1.6:1);if(f.dom>0&&!['lava','zona','pirañas'].includes(how))d*=.5;if(uaIs(f,'hierro')&&src!==f){parFx(f,2,src);return false}if(src)d*=src.human===undefined?DIFF[src.diff??cfg.diff].dm*src.pow:1;
+ const d0=d,kx0=kx,ky0=ky,ko0=ko;d*=.8*fm(f).def*(match.sud?1.6:1);if(src&&src!==f)d*=fm(src).dmg*(uaIs(src,'coloso')?1.3:uaIs(src,'sombra')?1.4:1);if(f.dom>0&&!['lava','zona','pirañas'].includes(how))d*=.5;if(uaIs(f,'hierro')&&src!==f){parFx(f,2,src);return false}if(src)d*=src.human===undefined?DIFF[src.diff??cfg.diff].dm*src.pow:1;
  if(f.blk&&!['fuego','lava','pirañas','señal'].includes(how)){const from=src&&src!==f&&how!=='explosión'?Math.sign(src.x-f.x):-Math.sign(kx);
   const pr=parry(f,from);if(pr){parFx(f,pr,src);return false}
   if(!from||from===f.face){const heavy=src&&src.atk&&(src.atk.k==='cargado'||src.atk.k==='demoledora');

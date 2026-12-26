@@ -1,9 +1,9 @@
 /* Cosmos, Mariachi y Marea: datos, poderes, definitivas y lo que se ve de ellas. Mismo formato que formas.js y definitivas.js.
    FPW poder · FHIT al conectar un golpe · FUPD cada paso (solo anfitrión) · FSHOT al conectar la Onda */
 Object.assign(FORM,{
- cosmos:{n:'Cosmos',how:'↑ ←',t:14,dmg:1.12,def:.85,spd:1.1,j:1.15,aj:2,look:['#2a2470','#ff9fe0','#4a2a9a','#8f7fd8'],c:['#8f7bff','#ff9fe0'],sky:['#04031a',.68],txt:'Tus golpes dejan flotando al rival. Poder: levanta a todos y los estrella contra el suelo.'},
- mariachi:{n:'Mariachi',how:'↑ y enseguida ↓',t:14,dmg:1.15,def:.82,spd:1.15,j:1.05,aj:1,look:['#1d1d29','#ffd34d','#d9301f','#c98258'],c:['#ffd34d','#ff5a4a'],sky:['#2a0a1c',.45],txt:'Cada tercer golpe suelta una onda musical que te cura un poco. Poder: un grito que aturde de frente.'},
- marea:{n:'Marea',how:'↓ y enseguida ↑',t:14,dmg:1.12,def:.82,spd:1.1,j:1.05,aj:1,look:['#1fa3c9','#e8fbff','#0f5f8f','#5fd0d8'],c:['#3fc9e8','#e8fbff'],sky:['#03202e',.5],txt:'Si no te pegan durante 2 segundos, recuperas vida. El fuego no te daña. Poder: una ola que arrastra.'}});
+ cosmos:{n:'Cosmos',how:'↑ ←',t:14,dmg:1.26,def:.77,spd:1.1,j:1.15,aj:2,look:['#2a2470','#ff9fe0','#4a2a9a','#8f7fd8'],c:['#8f7bff','#ff9fe0'],sky:['#04031a',.68],txt:'Tus golpes dejan flotando al rival. Poder: levanta a todos y los estrella contra el suelo.'},
+ mariachi:{n:'Mariachi',how:'↑ y enseguida ↓',t:14,dmg:1.2,def:.8,spd:1.15,j:1.05,aj:1,look:['#1d1d29','#ffd34d','#d9301f','#c98258'],c:['#ffd34d','#ff5a4a'],sky:['#2a0a1c',.45],txt:'Cada tercer golpe suelta una onda musical que te cura un poco. Poder: un grito que aturde de frente.'},
+ marea:{n:'Marea',how:'↓ y enseguida ↑',t:14,dmg:1.27,def:.76,spd:1.1,j:1.05,aj:1,look:['#1fa3c9','#e8fbff','#0f5f8f','#5fd0d8'],c:['#3fc9e8','#e8fbff'],sky:['#03202e',.5],txt:'Si no te pegan durante 2 segundos, recuperas vida. El fuego no te daña. Poder: una ola que arrastra.'}});
 FK.push('cosmos','mariachi','marea');
 Object.assign(ELEM,{
  cosmos:{on:'La Onda es más lenta, atraviesa y deja flotando.',onda:{spd:470,thru:1,k:60}},

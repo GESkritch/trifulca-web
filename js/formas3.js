@@ -1,9 +1,9 @@
 /* Ciclón, Calavera y Reloj enteras: datos, poderes, definitivas, fondo, música y textos. Mismo formato que formas2.js, furia.js y musica.js.
    Se eligen con un toque doble mientras se mantiene Transformarse (→←, ←→, ↓↓): ver tfTrack en formas.js. Sus ejecuciones están en remates5.js. */
 Object.assign(FORM,{
- ciclon:{n:'Ciclón',how:'→ y enseguida ←',t:14,dmg:1.12,def:.86,spd:1.35,j:1.2,aj:2,as:1.1,look:['#7fd6c2','#f2fffb','#3d8f86','#b9e6da'],c:['#9af0dc','#f2fffb'],sky:['#0b2024',.46],txt:'Tus golpes levantan al rival del suelo. Poder: un torbellino que atrae y lanza hacia arriba.'},
- calavera:{n:'Calavera',how:'← y enseguida →',t:14,dmg:1.12,def:.88,spd:1.12,j:1.05,aj:1,look:['#fff6e8','#ff8a1f','#6a1f6e','#efe4cf'],c:['#ff9d1c','#e05ad0'],sky:['#1a0720',.55],txt:'Si te derrotan, te levantas una vez. Pegas más a quien tiene poca vida. Poder: manos de hueso que atrapan.'},
- reloj:{n:'Reloj',how:'↓ dos veces',t:14,dmg:1.12,def:.85,spd:1.12,j:1.05,aj:1,look:['#c9973a','#fff1c4','#5a3a1c','#e2bd78'],c:['#ffd97a','#8fe0ff'],sky:['#171006',.5],txt:'Cada golpe alarga tu transformación y le quita furia al rival. Poder: vuelves a donde estabas hace 2 segundos y recuperas vida.'}});
+ ciclon:{n:'Ciclón',how:'→ y enseguida ←',t:14,dmg:1.24,def:.79,spd:1.35,j:1.2,aj:2,as:1.1,look:['#7fd6c2','#f2fffb','#3d8f86','#b9e6da'],c:['#9af0dc','#f2fffb'],sky:['#0b2024',.46],txt:'Tus golpes levantan al rival del suelo. Poder: un torbellino que atrae y lanza hacia arriba.'},
+ calavera:{n:'Calavera',how:'← y enseguida →',t:14,dmg:1.05,def:.98,spd:1.12,j:1.05,aj:1,look:['#fff6e8','#ff8a1f','#6a1f6e','#efe4cf'],c:['#ff9d1c','#e05ad0'],sky:['#1a0720',.55],txt:'Si te derrotan, te levantas una vez. Pegas más a quien tiene poca vida. Poder: manos de hueso que atrapan.'},
+ reloj:{n:'Reloj',how:'↓ dos veces',t:14,dmg:1.15,def:.85,spd:1.12,j:1.05,aj:1,look:['#c9973a','#fff1c4','#5a3a1c','#e2bd78'],c:['#ffd97a','#8fe0ff'],sky:['#171006',.5],txt:'Cada golpe alarga tu transformación y le quita furia al rival. Poder: vuelves a donde estabas hace 2 segundos y recuperas vida.'}});
 FK.push('ciclon','calavera','reloj');
 Object.assign(ELEM,{
  ciclon:{on:'La Onda va más rápido y levanta. Terremoto, Meteoro y Voltereta lanzan hacia arriba a quien esté cerca.',onda:{spd:760}},
@@ -31,7 +31,7 @@ const FBUR={ciclon(f,t){t.ground=null;t.vy-=360},calavera(f,t){t.vx=0;t.stun=Mat
 Object.assign(FUPD,{reloj(f,dt){const L=f.tL||(f.tL=[]);f.tA=(f.tA||0)+dt;if(f.tA<.1)return;f.tA=0;if(L.length&&time-L[L.length-1].t>.5)L.length=0;L.push({x:f.x,y:f.y,hp:f.hp,t:time});if(L.length>20)L.shift()}});
 /* Calavera: la primera derrota no cuenta, salvo caerse del mapa o una ejecución */
 function calRev(f){if(guest()||f.form!=='calavera'||!f.styS||f.styS._r||f.y>=M.kill-10||f.fat!=null&&Math.abs(time-f.fatT)<1.2)return false;
- f.styS._r=1;f.hp=f.max*.25;f.inv=1.2;f.ko=f.stun=f.burn=f.frz=f.psn=0;f.atk=f.thrown=null;f.vx=0;f.vy=-260;pop(f.x,f.y-96,'¡De vuelta!','#ff9d1c');sfx('morph');sfx('bell');shake=Math.max(shake,14);part(f.x,f.y-28,40,['#ff9d1c','#e05ad0','#fff6e8'],420,{g:-60,shape:2,life:1.2});around(f,120,(t,s)=>{t.vx=s*460;t.vy=-220;t.stun=Math.max(t.stun,.25)});return true}
+ f.styS._r=1;f.hp=f.max*.2;f.inv=1.2;f.ko=f.stun=f.burn=f.frz=f.psn=0;f.atk=f.thrown=null;f.vx=0;f.vy=-260;pop(f.x,f.y-96,'¡De vuelta!','#ff9d1c');sfx('morph');sfx('bell');shake=Math.max(shake,14);part(f.x,f.y-28,40,['#ff9d1c','#e05ad0','#fff6e8'],420,{g:-60,shape:2,life:1.2});around(f,120,(t,s)=>{t.vx=s*460;t.vy=-220;t.stun=Math.max(t.stun,.25)});return true}
 /* ---------- definitivas ---------- */
 const torX=(t,x0,d)=>clamp(x0+d*(30+260*t),40,W-40);
 Object.assign(UF,{

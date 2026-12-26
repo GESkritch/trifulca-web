@@ -3,14 +3,14 @@
    t duración · dmg daño que hace · def daño que recibe · spd velocidad · j salto · aj saltos en el aire · sc tamaño · arm aguanta golpes
    look [máscara, adorno, capa, piel] · c [aura, brillo] · sky [color, oscuridad] */
 const FORM={
- trueno:{n:'Trueno',how:'sin dirección',t:15,dmg:1.1,def:.95,spd:1.25,j:1.08,aj:1,as:1.2,look:['#2f55d8','#ffe45c','#ffe45c','#8fb8ff'],c:['#8fd8ff','#ffe45c'],sky:['#05071c',.66],txt:'Se oscurece el cielo y caen rayos sobre tus rivales. Poder: rayo directo.'},
- fenix:{n:'Fénix',how:'↑',t:14,dmg:1.1,def:.92,spd:1.12,j:1.1,aj:3,look:['#ff5a1f','#ffd34d','#ffb020','#ffb27a'],c:['#ff7a1c','#ffe45c'],sky:['#2a0705',.5],txt:'Saltas tres veces más en el aire, el fuego no te daña y tus golpes queman. Poder: llamarada.'},
- coloso:{n:'Coloso',how:'↓',t:13,dmg:1.3,def:.75,spd:.82,j:.95,sc:1.8,arm:1,look:['#c98a4b','#7a4a22','#e2372b','#e0a878'],c:['#c98a4b','#ffe9b8'],sky:['#1c0f08',.42],txt:'Te vuelves gigante: más alcance y daño, y los golpes flojos no te frenan. Poder: pisotón.'},
- jaguar:{n:'Jaguar',how:'→',t:14,dmg:1.3,def:.72,spd:1.5,j:1.15,aj:1,as:1.45,look:['#e8a33a','#2b1a10','#2b1a10','#e8a33a'],c:['#ffb020','#6fcf4a'],sky:['#07140a',.42],txt:'Corres y golpeas mucho más rápido. Poder: zarpazos.'},
- sombra:{n:'Sombra',how:'←',t:14,dmg:1.25,def:.8,spd:1.25,j:1.05,aj:1,steal:.35,look:['#2a1840','#c79bff','#120a1c','#4a3668'],c:['#8a4fd0','#c79bff'],sky:['#0a0314',.62],txt:'Cada golpe te cura. Poder: apareces detrás del rival y golpeas.'},
- hierro:{n:'Hierro',how:'↓ →',t:13,dmg:1.1,def:.65,spd:.85,j:.92,arm:2,look:['#aab4bb','#5d6a76','#5d6a76','#c7ccd1'],c:['#c7ccd1','#8ff0e0'],sky:['#0c1014',.42],txt:'Recibes un tercio menos de daño y nadie te derriba. Poder: imán que atrae y aturde.'},
- hielo:{n:'Escarcha',how:'↓ ←',t:14,dmg:1.3,def:.72,spd:1.05,j:1,look:['#a9e8ff','#ffffff','#4a8fb5','#8fd0ea'],c:['#a9e8ff','#ffffff'],sky:['#061a2a',.48],txt:'Tus golpes ralentizan. Poder: congela a quien esté cerca.'},
- veneno:{n:'Veneno',how:'↑ →',t:14,dmg:1.1,def:.87,spd:1.15,j:1.05,aj:1,look:['#6fcf4a','#3b1f63','#3b1f63','#9adf6a'],c:['#8df05c','#c79bff'],sky:['#0b1a06',.48],txt:'Tus golpes envenenan. Poder: nube tóxica.'}};
+ trueno:{n:'Trueno',how:'sin dirección',t:15,dmg:1.24,def:.85,spd:1.25,j:1.08,aj:1,as:1.2,look:['#2f55d8','#ffe45c','#ffe45c','#8fb8ff'],c:['#8fd8ff','#ffe45c'],sky:['#05071c',.66],txt:'Se oscurece el cielo y caen rayos sobre tus rivales. Poder: rayo directo.'},
+ fenix:{n:'Fénix',how:'↑',t:14,dmg:1.19,def:.88,spd:1.12,j:1.1,aj:3,look:['#ff5a1f','#ffd34d','#ffb020','#ffb27a'],c:['#ff7a1c','#ffe45c'],sky:['#2a0705',.5],txt:'Saltas tres veces más en el aire, el fuego no te daña y tus golpes queman. Poder: llamarada.'},
+ coloso:{n:'Coloso',how:'↓',t:13,dmg:1.33,def:.74,spd:.82,j:.95,sc:1.8,arm:1,look:['#c98a4b','#7a4a22','#e2372b','#e0a878'],c:['#c98a4b','#ffe9b8'],sky:['#1c0f08',.42],txt:'Te vuelves gigante: más alcance y daño, y los golpes flojos no te frenan. Poder: pisotón.'},
+ jaguar:{n:'Jaguar',how:'→',t:14,dmg:1.02,def:.88,spd:1.5,j:1.15,aj:1,as:1.45,look:['#e8a33a','#2b1a10','#2b1a10','#e8a33a'],c:['#ffb020','#6fcf4a'],sky:['#07140a',.42],txt:'Corres y golpeas mucho más rápido. Poder: zarpazos.'},
+ sombra:{n:'Sombra',how:'←',t:14,dmg:1.12,def:.88,spd:1.25,j:1.05,aj:1,steal:.2,look:['#2a1840','#c79bff','#120a1c','#4a3668'],c:['#8a4fd0','#c79bff'],sky:['#0a0314',.62],txt:'Cada golpe te cura. Poder: apareces detrás del rival y golpeas.'},
+ hierro:{n:'Hierro',how:'↓ →',t:13,dmg:1.05,def:.67,spd:.85,j:.92,arm:2,look:['#aab4bb','#5d6a76','#5d6a76','#c7ccd1'],c:['#c7ccd1','#8ff0e0'],sky:['#0c1014',.42],txt:'Recibes un tercio menos de daño y nadie te derriba. Poder: imán que atrae y aturde.'},
+ hielo:{n:'Escarcha',how:'↓ ←',t:14,dmg:1.24,def:.73,spd:1.05,j:1,look:['#a9e8ff','#ffffff','#4a8fb5','#8fd0ea'],c:['#a9e8ff','#ffffff'],sky:['#061a2a',.48],txt:'Tus golpes ralentizan. Poder: congela a quien esté cerca.'},
+ veneno:{n:'Veneno',how:'↑ →',t:14,dmg:1.25,def:.78,spd:1.15,j:1.05,aj:1,look:['#6fcf4a','#3b1f63','#3b1f63','#9adf6a'],c:['#8df05c','#c79bff'],sky:['#0b1a06',.48],txt:'Tus golpes envenenan. Poder: nube tóxica.'}};
 const FK=Object.keys(FORM),fm=f=>f.form?FORM[f.form]:{dmg:1,def:1,spd:1,j:1};
 let bolts=[],formW=0;
 /* quien está transformado ahora. Solo puede haber uno: los demás esperan. formW: segundos que los bots dejan pasar antes de ocupar el turno */

@@ -1,5 +1,11 @@
 # Novedades
 
+## 1.8.2
+- **Transformaciones más equilibradas**, ajustadas con miles de peleas de prueba.
+- Bajan: Jaguar, Sombra y Calavera.
+- Suben: Trueno, Fénix, Veneno, Cosmos, Mariachi, Marea y Ciclón.
+- Retoques pequeños: Coloso, Hierro, Escarcha y Reloj.
+
 ## 1.8.1
 - **Salas con respaldo:** si falla el servicio que conecta a los jugadores, el juego usa otro automáticamente para crear salas y unirse.
 
