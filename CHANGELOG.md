@@ -1,5 +1,10 @@
 # Novedades
 
+## 1.9.0
+- **8 modificadores nuevos:** Papa caliente, Cambiazo, Lluvia de patos, Miniatura, Triple salto, De cristal, Última sorpresa y Balas infinitas. Ya son 20.
+- **Apagón renovado:** quien sigue en pie solo ve lo cercano, y los eliminados ven todo el mapa.
+- Durante el Apagón, los bots tampoco ven de lejos.
+
 ## 1.8.2
 - **Transformaciones más equilibradas**, ajustadas con miles de peleas de prueba.
 - Bajan: Jaguar, Sombra y Calavera.

@@ -40,7 +40,7 @@ function morph(f,k){const S=FORM[k];if(!S||formOn())return;f.form=k;f.sty=0;f.st
  for(const t of F)if(!t.dead&&foe(f,t)&&Math.abs(t.x-f.x)<150&&Math.abs(t.y-f.y)<90){t.vx=Math.sign(t.x-f.x||1)*520;t.vy=-240;t.stun=Math.max(t.stun,.3)}}
 function endForm(f){if(!f.form)return;const c=FORM[f.form].c;f.form='';f.fu=0;f.ua=0;if(!f.dead){sfx('empty');part(f.x,f.y-30,16,c,220,{g:-80})}}
 /* tamaño, aura y efectos que corren solos; vale para anfitrión e invitados */
-function formUpd(f,dt){const S=f.form&&FORM[f.form],T=(f.boss?match&&match.mode==='jefe'?2:1.35:1)*(mdOn('gigantes')&&!f.boss?1.45:1)*(uaIs(f,'coloso')?2.5:S&&S.sc||1);f.scale+=(T-f.scale)*Math.min(1,dt*9);if(Math.abs(T-f.scale)<.01)f.scale=T;
+function formUpd(f,dt){const S=f.form&&FORM[f.form],T=(f.boss?match&&match.mode==='jefe'?2:1.35:1)*(f.boss?1:mdOn('gigantes')?1.45:mdOn('mini')?.62:1)*(uaIs(f,'coloso')?2.5:S&&S.sc||1);f.scale+=(T-f.scale)*Math.min(1,dt*9);if(Math.abs(T-f.scale)<.01)f.scale=T;
  if(f.psn>0){f.psn-=dt;if(!guest()){f.psnA=(f.psnA||0)+dt;if(f.psnA>.4){f.psnA=0;hurt(f,2.4,f.psnBy,0,0,0,'veneno')}}if(Math.random()<.2)part(f.x+rnd(-12,12),f.y-rnd(50),1,'#8df05c',30,{g:-120,life:.8})}
  if(f.flt>0){f.flt-=dt;if(!guest()&&!f.dead&&!f.ground&&!f.cl)f.vy-=G*.6*dt;if(Math.random()<.25)part(f.x+rnd(-14,14),f.y-rnd(50),1,'#ff9fe0',20,{g:-160,shape:2,life:.7})}
  if(!S||f.dead)return;

@@ -14,7 +14,7 @@
 
 <p align="center"><img src="docs/pelea.gif" alt="Eight fighters brawling with weapons in the Warehouse" width="80%"></p>
 
-<p align="center"><img src="docs/cifras-en.png" alt="8 fighters, 14 transformations, 88 executions, 39 weapons, 14 maps and 12 modifiers" width="100%"></p>
+<p align="center"><img src="docs/cifras-en.png" alt="8 fighters, 14 transformations, 88 executions, 39 weapons, 14 maps and 20 modifiers" width="100%"></p>
 
 <p align="center">
 <a href="#-features">Features</a> ·
@@ -35,7 +35,7 @@
 - 💀 **88 executions** to finish the fight in style.
 - 🔫 **39 weapons:** 19 ranged, 13 melee and 7 throwables, from a pistol to a chicken launcher and a frozen fish.
 - 🏙️ **14 maps** with breakable floors, traps and machinery.
-- 🎲 **12 modifiers:** low gravity, weapon rain, ice floor, giants, blackout…
+- 🎲 **20 modifiers:** low gravity, hot potato, duck rain, switcheroo, giants, blackout…
 - 🌎 **Up to 8 online** and up to 4 on one screen. PC, phone and browser play together.
 - 🎮 **Keyboard, touch and gamepads** (Xbox, PlayStation and Switch), fully remappable.
 - 💬 **English and Spanish.**

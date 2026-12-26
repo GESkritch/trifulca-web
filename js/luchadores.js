@@ -14,7 +14,7 @@ const NOMEL=['motosierra','fuego','veneno','rayo','llamarada','pisotón','imán'
 function hurt(f,d,src,kx=0,ky=0,ko=0,how=''){
  if(guest()||f.dead||f.inv>0||f.cl||phase==='intro')return false;
  if(src&&src!==f&&src.team===f.team)return false;
- const d0=d,kx0=kx,ky0=ky,ko0=ko;d*=.8*fm(f).def*(match.sud?1.6:1);if(src&&src!==f)d*=fm(src).dmg*(uaIs(src,'coloso')?1.3:uaIs(src,'sombra')?1.4:1);if(f.dom>0&&!['lava','zona','pirañas'].includes(how))d*=.5;if(uaIs(f,'hierro')&&src!==f){parFx(f,2,src);return false}if(src)d*=src.human===undefined?DIFF[src.diff??cfg.diff].dm*src.pow:1;
+ const d0=d,kx0=kx,ky0=ky,ko0=ko;d*=.8*fm(f).def*(match.sud?1.6:1)*(mdOn('cristal')?1.8:1);if(src&&src!==f)d*=fm(src).dmg*(uaIs(src,'coloso')?1.3:uaIs(src,'sombra')?1.4:1);if(f.dom>0&&!['lava','zona','pirañas'].includes(how))d*=.5;if(uaIs(f,'hierro')&&src!==f){parFx(f,2,src);return false}if(src)d*=src.human===undefined?DIFF[src.diff??cfg.diff].dm*src.pow:1;
  if(f.blk&&!['fuego','lava','pirañas','señal'].includes(how)){const from=src&&src!==f&&how!=='explosión'?Math.sign(src.x-f.x):-Math.sign(kx);
   const pr=parry(f,from);if(pr){parFx(f,pr,src);return false}
   if(!from||from===f.face){const heavy=src&&src.atk&&(src.atk.k==='cargado'||src.atk.k==='demoledora');
@@ -32,11 +32,12 @@ function hurt(f,d,src,kx=0,ky=0,ko=0,how=''){
  if(ko&&!(f.boss&&Math.random()<.6)){f.ko=.75;f.rollT=0;f.atk=null;f.thrown=src}else if(d>4&&!arm&&!(f.firm>0)){f.stun=Math.max(f.stun,.12)}
  if(mel&&f.cbN>=REMN&&f.hp>0&&f.hp<=f.max*REMH){f.remB=src;f.remT=1.6}
  if(mel&&f.cbN>=9){f.inv=.8;f.cbN=0}
- if(f.hp<=0)kill(f,how);hitSave(f,bk);return true}
+ papaHit(src,f);if(f.hp<=0)kill(f,how);hitSave(f,bk);return true}
 function kill(f,how){if(f.dead||calRev(f))return;const by=f.hitT>0?f.hitBy:null;if(f.hold)letGo(f,0,0);f.blk=false;f.dead=true;f.how=how;f.hp=0;f.deadT=0;f.climb=null;f.vy=Math.min(f.vy,-300);f.spin=rnd(6,12)*(f.vx<0?-1:1);
  if(by&&by!==f)by.kills++;feed.unshift({a:by&&by!==f?by.name:null,b:f.name,how,t:0});ev('f',by&&by!==f?by.name:'',f.name,how);feed.length=Math.min(4,feed.length);sfx('die');
  const c=ROSTER[f.who];part(f.x,f.y-30,26,[c.a,c.b,c.c,'#fff'],420,{shape:1,vy:-150});
- if(f.gun&&f.ammo>0)toss(f,'gun');if(f.mel)toss(f,'mel')}
+ if(f.gun&&f.ammo>0)toss(f,'gun');if(f.mel)toss(f,'mel');
+ if(mdOn('explosivo')&&f.y<M.kill-40&&new Set(alive().map(t=>t.team)).size>1)bombs.push({u:nid(),k:'granada',mini:0,x:f.x,y:f.y-20,vx:0,vy:-180,w:10,h:10,t:0,fuse:.9,src:null,a:0})}
 function toss(f,k){const it=k==='gun'?mkItem('gun',f.gun,f.x,f.y-30,f.ammo):mkItem('mel',f.mel,f.x,f.y-30,f.uses);it.vx=rnd(-160,160);it.vy=-320;it.lock=.6;items.push(it);f[k]=null}
 function boomFx(x,y,r,k){
  const C=[['#fff3c4','#ffb020','#ff5a1f','#8e2a22'],['#ffe45c','#ff6f9f','#35d0ba','#fff'],['#ff4d5e','#ffd0d5','#3f9a48','#23202a'],['#e8fbff','#a9e8ff','#4a8fb5','#fff']][k]||['#fff'];
@@ -110,7 +111,7 @@ function stepF(f,dt){
  // SDI: tocar direcciones mientras te golpean te mueve un poco; si insistes, te sales del combo
  if(!(f.cbT>0))f.esc=0;if(f.stun>0&&f.cbT>0&&!guest())for(const[k,x,y]of[['l',-1,0],['r',1,0],['u',0,-1],['d',0,1]])if(ed(k)){const nx=f.x+x*15;if(x&&!inSolid(nx+x*15,f.y-6)&&!inSolid(nx+x*15,f.y-48))f.x=nx;if(y<0){f.vy=Math.min(f.vy,-150);f.ground=null}else if(y>0&&!f.ground)f.vy+=160;f.stun=Math.max(.02,f.stun-.03);f.esc++;
   if(f.esc>=4&&f.cbN>=3&&!(f.escCd>0)){const s=f.cbS&&f.cbS.x>f.x?-1:1;f.escCd=5;f.firm=1.5;f.cc=0;f.esc=0;f.stun=0;f.inv=.5;f.cbT=0;f.cbN=0;f.remT=0;f.vx=s*430;f.vy=-330;f.ground=null;pop(f.x,f.y-84,'¡Escape!','#8ff0e0');sfx('aire');part(f.x,f.y-30,16,['#fff','#8ff0e0'],320,{shape:2,g:0,life:.6});break}}
- const act=f.stun<=0&&phase!=='intro',g0=!!f.ground;if(g0||f.swim){f.airK=f.airU=0;f.aj=fm(f).aj||0}f.airT=g0?0:(f.airT||0)+dt;
+ const act=f.stun<=0&&phase!=='intro',g0=!!f.ground;if(g0||f.swim){f.airK=f.airU=0;f.aj=(fm(f).aj||0)+(mdOn('saltos')?2:0)}f.airT=g0?0:(f.airT||0)+dt;
  if(g0||f.swim)f.coy=.09;if(ed('jump'))f.buf=.12;
  const dir=act?(I.r?1:0)-(I.l?1:0):0;
  if(act&&(ed('nade')||ed('hit')&&I.kick||ed('kick')&&I.hit)&&!f.hold&&!guest()&&remate(f)){f.pv={...I};return}

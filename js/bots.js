@@ -8,7 +8,7 @@ function think(f,dt){
  if(want&&(wd<ed||!e))goal=want;
  if(e&&e.clT>0&&((time*1.4+f.who)|0)%3===0)e=clonAt(e,CLD[0])||e;
  if(zonaOn()){if(!inZ(f)){if(!(e&&ed<64))goal={x:zona.x,y:zona.y-1}}else if(goal&&!inZ(goal))goal=null}
- const dx=e?e.x-f.x:0,dy=e?(e.y-27)-(f.y+hand(f)):0,dist=Math.hypot(dx,dy),see=e&&!(uaIs(e,'sombra')&&dist>90)&&los(f.x,f.y-37,e.x,e.y-27);
+ const dx=e?e.x-f.x:0,dy=e?(e.y-27)-(f.y+hand(f)):0,dist=Math.hypot(dx,dy),see=e&&!(uaIs(e,'sombra')&&dist>90)&&!(mdOn('oscuro')&&dist>190)&&los(f.x,f.y-37,e.x,e.y-27);
  A.see=see?A.see+dt:0;A.hit-=dt;A.nadeT-=dt;
  // seguro contra atascos: casi 3 s sin avanzar, pegar ni recibir, y cambia de sitio
  if(!e||Math.hypot(f.x-A.qx,f.y-A.qy)>90||f.hp!==A.qh||f.dmg!==A.qd||!(A.qt<3.2)){A.qx=f.x;A.qy=f.y;A.qh=f.hp;A.qd=f.dmg;A.qt=0;A.qs=pick(['l','r'])}else if((A.qt+=dt)>2.7){I[A.qs]=1;I.jump=!f.pv.jump;A.n=null;return}

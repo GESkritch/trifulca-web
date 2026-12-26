@@ -14,7 +14,7 @@
 
 <p align="center"><img src="docs/pelea.gif" alt="Ocho luchadores peleando con armas en la Bodega" width="80%"></p>
 
-<p align="center"><img src="docs/cifras-es.png" alt="8 luchadores, 14 transformaciones, 88 ejecuciones, 39 armas, 14 mapas y 12 modificadores" width="100%"></p>
+<p align="center"><img src="docs/cifras-es.png" alt="8 luchadores, 14 transformaciones, 88 ejecuciones, 39 armas, 14 mapas y 20 modificadores" width="100%"></p>
 
 <p align="center">
 <a href="#-qué-trae">Qué trae</a> ·
@@ -36,7 +36,7 @@
 - 💀 **88 ejecuciones** para cerrar la pelea a lo grande.
 - 🔫 **39 armas:** 19 de disparo, 13 cuerpo a cuerpo y 7 lanzables. Desde una pistola hasta un lanzagallinas y un pez congelado.
 - 🏙️ **14 mapas** con suelo que se rompe, trampas y mecanismos.
-- 🎲 **12 modificadores:** gravedad baja, lluvia de armas, piso de hielo, gigantes, apagón…
+- 🎲 **20 modificadores:** gravedad baja, papa caliente, lluvia de patos, cambiazo, gigantes, apagón…
 - 🌎 **En línea hasta 8** y en la misma pantalla hasta 4. PC, celular y navegador juegan juntos.
 - 🎮 **Teclado, pantalla táctil y mandos** de Xbox, PlayStation y Switch, con todos los botones configurables.
 - 💬 **Español e inglés.**
