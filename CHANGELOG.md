@@ -1,5 +1,8 @@
 # Novedades
 
+## 1.8.1
+- **Salas con respaldo:** si falla el servicio que conecta a los jugadores, el juego usa otro automáticamente para crear salas y unirse.
+
 ## 1.8.0
 - **Peleas en línea más justas:** tus golpes cuentan donde viste al rival, y si te cubres a tiempo en tu pantalla, vale aunque haya retraso.
 - **Desmembramiento nuevo**, con cortes distintos según el arma. Se activa en Configuración.

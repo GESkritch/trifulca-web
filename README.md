@@ -253,7 +253,7 @@ El juego se actualiza solo.
 <p align="center"><img src="docs/como-es.png" alt="Gráfico: abres el juego, un servicio público conecta a los jugadores con el código de la sala, pelean directamente entre sus equipos y los datos se guardan solo en cada equipo" width="100%"></p>
 
 1. **Abres el juego.** La página te lo entrega completo y queda guardado en tu equipo, así que después también abre sin internet.
-2. **Se encuentran.** Un servicio público de conexión pone en contacto a quienes comparten el código de sala.
+2. **Se encuentran.** Un servicio público de conexión pone en contacto a quienes comparten el código de sala. Si ese servicio falla, el juego usa otro de respaldo.
 3. **Pelean directamente.** Quien crea la sala es el anfitrión: su equipo lleva la partida y los demás se conectan a él. Si hay algo de retraso, el juego lo compensa para que tus golpes cuenten donde los viste.
 4. **Tus datos se quedan contigo.** No hay cuentas ni base de datos.
 

@@ -42,7 +42,7 @@ async function transport(role,code,h,info={}){
   push({r:role,...info});
   return{max:2750,gap:32,keep:220,send:b=>push({d:b64(b)}),say(m){mine=[...mine,m].slice(-2);push({c:mine});clearTimeout(ct);ct=setTimeout(()=>push({c:mine=[]}),4000)},close(){clearTimeout(ct);off();R.leave().catch(()=>{})}}}
  await peerLib();
- return new Promise((ok,mal)=>{const id=NETID+'sala-'+code,P=role==='h'?new Peer(id,RTC):new Peer(RTC),C=new Map,no=new Set;let opened=false;
+ return new Promise((ok,mal)=>{const id=NETID+'sala-'+code,C=new Map,no=new Set;let P=null,Q=null,opened=false,cerrado=false,tFail=0,vig=0;
   const drop=k=>{if(C.delete(k))h.left(k.kid)};
   const fuera=k=>{try{k.send({kick:1})}catch(e){}setTimeout(()=>k.close(),400)};
   let kn=0;const use=k=>{/* el número de cada invitado lo pone el anfitrión: el que trae la conexión lo elige el otro lado */k.kid=role==='h'?'i'+(++kn):'h';k.on('open',()=>{const kid=k.kid;if(role==='h'&&[...C.keys()].some(q=>q!==k&&q.peer===k.peer)){k.close();return}const s=h.up(kid,k.metadata||{});
@@ -53,12 +53,24 @@ async function transport(role,code,h,info={}){
     c.rx=rx});
    k.on('data',d=>{if(role==='h'){/* freno: nadie necesita mandar tanto */const t=performance.now();if(!(t-k.t0<1000)){k.t0=t;k.n0=0}if(++k.n0>120)return}if(role==='g'&&d&&d.kick){h.fail('El anfitrión te sacó de la sala.');return}if(role==='g'&&d&&d.full){h.fail('Esa sala ya está completa.');return}if(d&&d.c){if(C.has(k))h.chat(k.kid,d.c);return}const c=C.get(k);if(c&&d&&typeof d.d==='string')try{c.rx(un64(d.d))}catch(e){}});
    k.on('close',()=>drop(k));k.on('error',()=>drop(k))};
-  P.on('open',()=>{if(opened)return;opened=true;if(role==='g')use(P.connect(id,{reliable:true,serialization:'json',metadata:info}));
+  const entra=p=>use(p.connect(id,{reliable:true,serialization:'json',metadata:info}));
+  const listo=()=>{if(opened)return;opened=true;
    ok({max:1150,gap:28,keep:125,rtc:true,send(b){for(const c of C.values()){let m=b;if(role==='h'){m=new Uint8Array(b.length+1);m[0]=c.s;m.set(b,1)}
-     try{if(c.f&&c.f.readyState==='open'){if(c.f.bufferedAmount<6000)c.f.send(m)}else if(c.k.open&&(c.n=(c.n||0)+1)%3===0)c.k.send({d:b64(m)})}catch(e){}}},say(m){for(const c of C.values())if(c.k.open)try{c.k.send({c:m})}catch(e){}},kick(id){for(const k of C.keys())if(k.kid===id){for(const a of[kName(k),...kAddr(k)])no.add(a);fuera(k);C.delete(k);return}},close:()=>P.destroy()})});
+     try{if(c.f&&c.f.readyState==='open'){if(c.f.bufferedAmount<6000)c.f.send(m)}else if(c.k.open&&(c.n=(c.n||0)+1)%3===0)c.k.send({d:b64(m)})}catch(e){}}},say(m){for(const c of C.values())if(c.k.open)try{c.k.send({c:m})}catch(e){}},kick(id){for(const k of C.keys())if(k.kid===id){for(const a of[kName(k),...kAddr(k)])no.add(a);fuera(k);C.delete(k);return}},close(){cerrado=true;clearTimeout(tFail);clearInterval(vig);P.destroy();if(Q)Q.destroy()}})};
+  /* segundo camino (respaldo.js): solo se abre si PeerJS falla, o si el invitado no encuentra ahí la sala (puede que al anfitrión le fallara) */
+  const plan2=()=>{if(Q||cerrado)return;Q=new PeerR(role==='h'?id:null);
+   Q.on('open',()=>{if(role==='g')entra(Q);listo()});Q.on('connection',use);
+   Q.on('error',e=>{if(cerrado)return;if(role==='h'&&opened){/* la sala sigue abierta por PeerJS: reintenta */Q.destroy();setTimeout(()=>{Q=null;if(!P.open)plan2()},15000);return}
+    if(e.type==='peer-unavailable'||opened)h.fail('No hay ninguna sala con ese código.');else{Q.destroy();mal(e)}})};
+  /* PeerJS puede tardar en caer sin avisar: a los 7 s se prueba el otro camino */
+  const cae=()=>{if(!opened&&!Q){P.destroy();plan2()}};tFail=setTimeout(cae,7000);
+  P=role==='h'?new Peer(id,RTC):new Peer(RTC);
+  P.on('open',()=>{clearTimeout(tFail);if(Q||opened)return;if(role==='g')entra(P);listo()});
   P.on('connection',use);
-  P.on('disconnected',()=>{if(!P.destroyed)try{P.reconnect()}catch(e){}});
-  P.on('error',e=>{if(e.type==='peer-unavailable')h.fail('No hay ninguna sala con ese código.');else if(!opened){P.destroy();mal(e)}})})}
+  /* vigía: PeerJS no siempre avisa cuando se corta. Reconecta con calma y, si pasan 4 s, el anfitrión abre también el otro camino */
+  let mal0=0,rint=0;vig=setInterval(()=>{if(P.destroyed||!opened)return;if(P.open){mal0=rint=0;return}const t=performance.now();mal0=mal0||t;if(role==='h'&&t-mal0>4000)plan2();
+   if(t>rint){rint=t+Math.min(30000,6000+(t-mal0)/4);try{if(!P.disconnected)P.disconnect();P.reconnect()}catch(e){}}},1000);
+  P.on('error',e=>{if(e.type==='peer-unavailable')plan2();else if(!opened){if(peerCaido(e))cae();else if(!Q){clearTimeout(tFail);P.destroy();mal(e)}}})})}
 const nmsg=s=>{$('nmsg').textContent=s};
 /* nombres de los jugadores (hueco 0..7) y cuántos miran */
 const nameOf=(h,c)=>net.role&&net.names[h]||'J'+(h+1)+' '+ROSTER[c].n;
@@ -80,7 +92,7 @@ async function goOnline(role,code,opt={}){
   msg(id,b,slot){if(!live())return;try{if(role==='g'){net.lastRx=now();if(net.slot!==slot){net.slot=slot;if(slot>=MP&&!net.spec){net.spec=true;nmsg('La sala ya tiene 8 jugadores: entras como espectador.')}drawMenu()}rxHost(dec(b))}else{const p=net.peers.get(id);if(p){p.lastRx=net.lastRx=now();rxGuest(p,dec(b))}}}catch(e){if(!(e instanceof RangeError))throw e}}};
  try{const t=await transport(role,code,h,role==='g'?{n:uname(),v:net.spec?1:0}:{});if(!live()){t.close();return}net.t=t;
   if(!net.ok)nmsg(role==='h'?(window.claude?'Pasa el código a tus amigos (hasta 7). Tienen que abrir esta misma página con su cuenta de Claude; invítalos desde Compartir.':net.pub?'Tu sala aparece en la lista pública. También puedes pasar el código.':'Pasa el código a tus amigos. Tienen que abrir esta misma página.'):'Buscando la sala…');
-  if(role==='g')setTimeout(()=>{if(live()&&!net.ok)offline('No hay ninguna sala con ese código.')},15000)}
+  if(role==='g')setTimeout(()=>{if(live()&&!net.ok)offline('No hay ninguna sala con ese código.')},30000)}
  catch(e){if(live())offline(window.claude?'No se pudo abrir la sala. Todos necesitan iniciar sesión en Claude y tener acceso a esta página.':'No se pudo conectar. Revisa tu internet e inténtalo otra vez.')}}
 const roomTxt=()=>{const P=[...net.peers.values()],v=P.filter(p=>p.slot>=MP).length;return'Jugadores: '+(1+P.length-v)+' de 8'+(v?'. Mirando: '+v:'')+'.'};
 function offline(m=''){const t=net.t;net.role=null;net.ok=false;net.t=null;net.spec=net.pub=false;net.key=null;net.peers.clear();if(t)try{t.close()}catch(e){}if(state==='play')toMenu();nmsg(m);drawMenu()}
