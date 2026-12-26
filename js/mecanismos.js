@@ -23,7 +23,7 @@ let gear=[],trapB=[];
 const CD0=g=>g.t==='boton'||g.t==='placa',PINK=['#35d0ba','#ff9d1c'];
 function gearLoad(){gear=(M.gear||[]).map(g=>({...g,st:0,wait:0}));trapB=[]}
 const traps=()=>gear.filter(g=>g.t==='trampa'&&!act('trampa')).map(g=>g.pl||(g.pl={x:g.x-g.w/2,y:g.y,w:g.w}));
-const act=a=>gear.some(g=>g.a===a&&g.st>0),gravK=()=>act('gravedad')?.36:mdOn('luna')?.48:1;
+const act=a=>gear.some(g=>g.a===a&&g.st>0),gravK=()=>act('gravedad')?.36:mdOn('luna')?.48:mdOn('pesado')?1.45:1;
 /* ¿queda algo debajo? suelo sin romper, o una plataforma (esas no se rompen) */
 const held=g=>!dig||terrAt(g.x,g.y+3)||M.st.some(p=>g.x>p.x&&g.x<p.x+p.w&&Math.abs(p.y-g.y)<4);
 const beltV=g=>g.v*(act('cinta')?-1.9:1);

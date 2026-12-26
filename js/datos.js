@@ -87,7 +87,7 @@ const DEFK=()=>[{l:['KeyA'],r:['KeyD'],u:['KeyW'],d:['KeyS'],jump:['Space'],hit:
 /* lang: idioma · tut: 1 cuando ya jugó su primera pelea guiada */
 /* en CrazyGames el progreso va a la cuenta del jugador; fuera, a este navegador */
 const store={get D(){return window.CG_SDK&&window.CG_SDK.data},getItem(k){if(this.D)try{return this.D.getItem(k)}catch(e){}try{return localStorage.getItem(k)}catch(e){return null}},setItem(k,v){if(this.D)try{this.D.setItem(k,v);return}catch(e){}try{localStorage.setItem(k,v)}catch(e){}}};
-let cfg={rule:'todo',mode:'duelo',players:2,bots:2,diff:1,map:-1,rounds:5,ch:[0,1,2,3],snd:true,mus:true,shk:true,gore:false,dig:0,user:'',lang:'en',tut:0,chat:true,chatOn:innerWidth>1000,best:0,mod:0,modt:25,modx:[],fr:[]},keys=DEFK();
+let cfg={rule:'todo',mode:'duelo',players:2,bots:2,diff:1,map:-1,rounds:5,ch:[0,1,2,3],snd:true,mus:true,shk:true,gore:false,dig:0,user:'',lang:'en',tut:0,chat:true,chatOn:innerWidth>1000,best:0,cam:1,mod:0,modt:25,modx:[],fr:[]},keys=DEFK();
 try{Object.assign(cfg,JSON.parse(store.getItem('trifulca')||'{}'));const k=JSON.parse(store.getItem('trifulca-k2')||'null');if(k&&k.length===2)keys=k.map((x,i)=>({...DEFK()[i],...x}))}catch(e){}
 {const a=Array.isArray(cfg.ch)?cfg.ch:[],u=[];for(let i=0;i<4;i++){let c=(a[i]??i)&7;while(u.includes(c))c=(c+1)%8;u.push(c)}cfg.ch=u}
 if(!Array.isArray(cfg.modx))cfg.modx=[];

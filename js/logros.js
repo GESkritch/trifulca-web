@@ -20,7 +20,7 @@ const logClean=o=>Object.fromEntries(LOGN.map(k=>{const v=o&&o[k];return[k,Numbe
 const logHas=s=>LOG.filter(a=>a[3](s)).map(a=>a[0]);
 /* lo llama finish(): anota la pelea y enseña en la tabla final la racha y los logros nuevos */
 function logEnd(){const me=meF();if(!me||match.tut||match.mode==='practica')return;
- const s=logClean(cfg.log),antes=logHas(s),w=F.find(f=>f.wins>=match.rounds);s.p++;s.k+=me.kills;
+ const s=logClean(cfg.log),antes=logHas(s),w=ganador();s.p++;s.k+=me.kills;
  if(match.mode==='superv')s.ola=Math.max(s.ola,wave);
  else{const gana=!!w&&w.team===me.team;
   if(gana){s.g++;s.r++;s.max=Math.max(s.max,s.r);

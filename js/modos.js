@@ -6,7 +6,35 @@ const MODF={
  hielo:{n:'Piso de hielo',d:'Todos resbalan'},viento:{n:'Ventarrón',d:'El viento te empuja'},furia:{n:'Furia loca',d:'La furia se llena sola'},gigantes:{n:'Gigantes',d:'Todos crecen'},
  /* los nuevos van siempre al final: por la red viaja el número de orden */
  papa:{n:'Papa caliente',d:'Pégale a un rival para pasarle la bomba'},cambio:{n:'Cambiazo',d:'Todos cambian de sitio cada 5 segundos'},patos:{n:'Lluvia de patos',d:'Caen patos que explotan'},mini:{n:'Miniatura',d:'Todos se encogen'},
- saltos:{n:'Triple salto',d:'Dos saltos más en el aire'},cristal:{n:'De cristal',d:'Los golpes duelen casi el doble'},explosivo:{n:'Última sorpresa',d:'Quien queda fuera, explota'},balas:{n:'Balas infinitas',d:'Todos con arma y balas sin fin'}};
+ saltos:{n:'Triple salto',d:'Dos saltos más en el aire'},cristal:{n:'De cristal',d:'Los golpes duelen casi el doble'},explosivo:{n:'Última sorpresa',d:'Quien queda fuera, explota'},balas:{n:'Balas infinitas',d:'Todos con arma y balas sin fin'},
+ /* 1.11.0 */
+ pesado:{n:'Gravedad pesada',d:'Cuesta despegarse del suelo'},
+ resortes:{n:'Resortes',d:'Se salta mucho más alto'},
+ canguro:{n:'Canguros',d:'Nadie puede dejar de saltar'},
+ espejo:{n:'Mundo al revés',d:'Izquierda es derecha'},
+ lento:{n:'Melaza',d:'Todo va más despacio'},
+ iman:{n:'Imán gigante',d:'Todos son arrastrados al centro'},
+ vuelo:{n:'A volar',d:'Saltos sin fin en el aire'},
+ sindefensa:{n:'Sin defensa',d:'Nadie puede cubrirse'},
+ punos:{n:'Puños de acero',d:'Los golpes de puño pegan el doble'},
+ patadas:{n:'Patadas de burro',d:'Las patadas pegan el doble'},
+ piedra:{n:'Piel de piedra',d:'Los golpes duelen la mitad'},
+ berserk:{n:'Sangre caliente',d:'Con menos vida pegas más fuerte'},
+ espinas:{n:'Espinas',d:'Pegar cuerpo a cuerpo te hace daño'},
+ firmes:{n:'Pies de plomo',d:'Ningún golpe te derriba'},
+ llamas:{n:'Golpes en llamas',d:'Cada golpe cuerpo a cuerpo quema'},
+ helados:{n:'Golpes helados',d:'Cada golpe cuerpo a cuerpo congela'},
+ bombas:{n:'Lluvia de granadas',d:'Caen granadas del cielo'},
+ rayos:{n:'Tormenta de rayos',d:'Muévete cuando veas la señal'},
+ comida:{n:'Banquete',d:'Cae comida para todos'},
+ cajas:{n:'Mudanza',d:'Caen cajas, barriles y llantas'},
+ regen:{n:'Curanderos',d:'La vida se recupera sola'},
+ sangria:{n:'Veneno en el aire',d:'La vida baja sola, pero no mata'},
+ terremoto:{n:'Terremoto',d:'El suelo tiembla y te lanza'},
+ melee:{n:'Todos armados',d:'Un arma cuerpo a cuerpo para cada quien'},
+ bolsillos:{n:'Bolsillos llenos',d:'Granadas sin parar'},
+ fantasma:{n:'Fantasmas',d:'Solo se ve a quien ataca o recibe'},
+ rapidos:{n:'Relámpago',d:'Los golpes salen mucho más rápido'}};
 const MDK=Object.keys(MODF),ffa=m=>m==='duelo'||m==='versus'||m==='rey';
 let mdf={k:'',t:0,d:1,w:6},zona=null,bala=0;
 const mdOn=k=>mdf.k===k&&mdf.t>0&&!demo();
@@ -19,14 +47,23 @@ const modList=()=>cfg.mod&&cfg.mode!=='practica'&&tutI<0?MDK.filter(k=>!cfg.modx
 function zonaPut(r,h){const L=nodes.filter(n=>!n.off&&(!M.liquid||n.y<M.liquid[2]-20)&&n.x>120&&n.x<W-120&&(!zona||Math.abs(n.x-zona.x)+Math.abs(n.y-zona.y)>260)&&!gear.some(g=>(g.t==='puas'||g.t==='prensa')&&Math.abs(g.x-n.x)<r&&Math.abs(g.y-n.y)<60)),n=pick(L.length?L:nodes);zona={x:n.x,y:n.y,r,h,o:-1,t:18,l:REYT}}
 function modStep(dt){if(demo()||guest())return;if(bala>0&&(bala-=dt)<=0&&phase!=='over')slow=0;if(phase!=='fight')return;
  if(match.mode==='rey')reyStep(dt);else if(match.mode==='jefe')jefeStep(dt);
- const L=(match.mods||[]).filter(k=>!((k==='armas'||k==='balas')&&rul()==='punos')&&!(k==='furia'&&rul()==='armas'));if(!L.length)return;
- if(mdf.t<=0){if((mdf.w-=dt)>0)return;const o=L.filter(k=>k!==mdf.k),k=pick(o.length?o:L),d=match.modt*.75;mdf={k,t:d,d,w:0,a:0};if(k==='zona')zonaPut(M.duel?170:230,230);else if(k==='papa')papaPut();else if(k==='balas')armaTodos();sfx('bell');return}
+ const L=(match.mods||[]).filter(k=>!(['armas','balas','melee','bombas','bolsillos'].includes(k)&&rul()==='punos')&&!((k==='furia'||k==='punos')&&rul()==='armas'));if(!L.length)return;
+ if(mdf.t<=0){if((mdf.w-=dt)>0)return;const o=L.filter(k=>k!==mdf.k),k=pick(o.length?o:L),d=match.modt*.75;mdf={k,t:d,d,w:0,a:0};if(k==='zona')zonaPut(M.duel?170:230,230);else if(k==='papa')papaPut();else if(k==='balas')armaTodos();else if(k==='melee')meleeTodos();sfx('bell');return}
  mdf.t-=dt;const k=mdf.k,tick=s=>(mdf.a+=dt)>=s&&(mdf.a-=s,true);
  if(k==='papa'&&zona&&zona.t>0)mdf.t=Math.max(mdf.t,zona.t);/* no termina con una bomba a medias */
  if(mdf.t<=0){mdf.t=0;mdf.w=match.modt*.25;if(k==='zona'||k==='papa')zona=null;return}
  if(k==='fuego'){if(tick(.65)){const[a,b]=M.lim||[30,W-30];bombs.push({u:nid(),k:'molotov',mini:1,lava:1,x:rnd(a+20,b-20),y:-30,vx:rnd(-50,50),vy:260,w:10,h:10,t:0,fuse:4,src:null,a:0})}}
  else if(k==='armas'){if(tick(1.5)&&items.length<lootN()+6){const n=pick(nodes),i=mkItem(...loot(),n.x,-30);i.para=1;items.push(i)}}
  else if(k==='papa')papaStep(dt);
+ else if(k==='bombas'){if(tick(1.2)&&bombs.length<14){const[a,b]=M.lim||[30,W-30];bombs.push({u:nid(),k:'granada',mini:1,x:rnd(a+20,b-20),y:-30,vx:rnd(-60,60),vy:140,w:8,h:8,t:0,fuse:2.2,src:null,a:0})}}
+ else if(k==='rayos')rayoStep(dt);
+ else if(k==='comida'){if(tick(1)&&items.length<lootN()+8){const n=pick(nodes),i=mkItem('hp',pick(rul()==='armas'?['torta','cafe']:['torta','chile','cafe']),n.x,-30);i.para=1;items.push(i)}}
+ else if(k==='cajas'){if(tick(1.3)&&crates.length<14){const n=pick(nodes);crates.push(mkCrate(n.x,-10,pick([0,0,1,3,5])))}}
+ else if(k==='regen'){for(const f of F)if(!f.dead&&!f.boss)f.hp=Math.min(f.max,f.hp+3*dt)}
+ else if(k==='sangria'){for(const f of F)if(!f.dead&&!f.boss&&f.hp>1)f.hp=Math.max(1,f.hp-1.6*dt)}
+ else if(k==='terremoto'){const v=mdf.a;if(tick(3.5)){shake=18;sfx('boom');for(const f of F)if(!f.dead&&f.ground&&!f.climb&&!f.hold&&!f.holdF){f.vy=-520;f.ground=null;part(f.x,f.y,8,'#d8d2cc',220,{vy:-120})}}else if(v<2.8&&mdf.a>=2.8)sfx('beep')}
+ else if(k==='melee'){if(tick(3))meleeTodos()}
+ else if(k==='bolsillos'){if(tick(1.8))for(const f of F)if(!f.dead&&!f.boss&&f.nq<3)f.nq++}
  else if(k==='cambio'){const v=mdf.a;if(lance)return;if(tick(5))cambiazo();else if(v<4&&mdf.a>=4)sfx('beep')}
  else if(k==='patos'){if(tick(1.1)&&bombs.length<16){const[a,b]=M.lim||[30,W-30];bombs.push({u:nid(),k:'pato',mini:1,dir:pick([-1,1]),x:rnd(a+20,b-20),y:-30,vx:0,vy:120,w:10,h:10,t:0,fuse:6,src:null,a:0})}}
  else if(k==='balas'){if(tick(2.5)&&items.length<lootN()+8)armaTodos();for(const f of F)if(!f.dead&&f.gun)f.ammo=Math.max(f.ammo,GUN[f.gun].ammo)}
@@ -35,6 +72,11 @@ function modStep(dt){if(demo()||guest())return;if(bala>0&&(bala-=dt)<=0&&phase!=
 
 const ARMB=['pistola','subfusil','escopeta','magnum','ballesta','canicas','recortada','discos'];
 const armaTodos=()=>{for(const f of F)if(!f.dead&&!f.gun&&!f.mel){f.gun=pick(ARMB);f.ammo=GUN[f.gun].ammo}};
+const MELB=['tubo','machete','silla','guitarra','bate','mazo','sarten','sable','chacos','pez','paraguas'];
+const meleeTodos=()=>{for(const f of F)if(!f.dead&&!f.gun&&!f.mel){f.mel=pick(MELB);f.uses=MEL[f.mel].uses}};
+/* Tormenta: primero marca el sitio y 0,8 s después cae el rayo */
+function rayoStep(dt){const p=mdf.p;if(p){if((p.t-=dt)>0){return}mdf.p=null;bolt(p.x,p.y,'trueno');for(const f of alive())if(Math.abs(f.x-p.x)<46&&Math.abs(f.y-p.y)<90)hurt(f,14,null,0,-320,1,'rayo');return}
+ if((mdf.a+=dt)<1.3)return;mdf.a=0;const f=pick(alive());if(!f)return;mdf.p={x:f.x,y:f.y,t:.8};pop(f.x,f.y-90,'¡Rayo!','#ffe45c');part(f.x,f.y-4,14,['#ffe45c','#fff'],200,{g:-200,life:.8});sfx('beep')}
 /* Papa caliente: `zona` guarda quién lleva la bomba (o = su lugar en F) y cuántos segundos quedan (l) */
 const papaF=()=>mdOn('papa')&&zona?F[zona.o]||null:null;
 function papaTo(f){zona.o=F.indexOf(f);zona.x=f.x;zona.y=f.y;zona.cd=.5;pop(f.x,f.y-100,'¡Bomba!','#ff5a4a');sfx('stick')}

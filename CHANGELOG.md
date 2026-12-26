@@ -1,5 +1,11 @@
 # Novedades
 
+## 1.11.0
+- **27 modificadores nuevos**, ya son 47: tormenta de rayos, lluvia de granadas, mundo al revés, fantasmas, terremoto, golpes helados y muchos más. Botones «Todos» y «Ninguno» para elegirlos.
+- **Celular:** la cámara se aleja y se ven los rivales. En Configuración puedes elegir Cerca, Media o Lejos.
+- **En línea, al terminar:** se elige Revancha o Salir, y el anfitrión tiene «Cambiar opciones» para volver a la sala con todos.
+- **Rey de la arena en línea:** arreglada la tabla final de los invitados cuando se acababa el tiempo.
+
 ## 1.10.0
 - **Logros y racha de victorias:** 12 logros que se guardan en tu equipo. Los ves desde el inicio.
 - **Modificadores más claros:** al tocar uno, ahora dice qué hace (también en el celular).
