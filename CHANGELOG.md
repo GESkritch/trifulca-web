@@ -1,5 +1,10 @@
 # Novedades
 
+## 1.10.0
+- **Logros y racha de victorias:** 12 logros que se guardan en tu equipo. Los ves desde el inicio.
+- **Modificadores más claros:** al tocar uno, ahora dice qué hace (también en el celular).
+- **Si la página principal falla:** el juego usa antes la copia guardada, también ante errores y redirecciones. Los programas de PC y Android que se descarguen desde ahora abren su copia si la página da error o no responde.
+
 ## 1.9.1
 - **Papa caliente:** la bomba siempre explota, ya no desaparece al terminar el modificador. Si quien la lleva queda fuera, pasa a otro con el tiempo que quedaba (3 segundos como mínimo).
 - La explosión ya no se puede bloquear, y las quemaduras y el veneno no pasan la bomba.

@@ -12,7 +12,7 @@ if(appOk){navigator.serviceWorker.register('sw.js').catch(()=>{});
 const instOpen=()=>{for(const c of $('instl').children)c.classList.toggle('me',c.dataset.os===appOs);$('instl').prepend($('instl').querySelector('.me'));$('inst').classList.add('on');$('instok').focus({preventScroll:true})};
 $('binst').onclick=instOpen;$('bpwa').onclick=async()=>{const p=appAsk;appAsk=null;$('bpwa').hidden=true;if(p)p.prompt()};
 /* botón Atrás del teléfono en la aplicación: cierra lo abierto, pausa la pelea o vuelve al inicio. Devuelve false si ya no hay nada que cerrar */
-function appBack(){for(const[k,b]of[['ctl','ctlok'],['set','setok'],['inst','instok']])if($(k).classList.contains('on')){$(b).click();return true}
+function appBack(){for(const[k,b]of[['ctl','ctlok'],['set','setok'],['inst','instok'],['logros','logok']])if($(k).classList.contains('on')){$(b).click();return true}
  if(state==='play'){if($('end').classList.contains('on'))$('tomenu').click();else $(paused?'resume':'bpause').click();return true}
  if(!$('prep').hidden){$('back').click();return true}return false}
 /* dentro de la aplicación de Android se copia con el teléfono, porque el navegador interno no siempre deja */

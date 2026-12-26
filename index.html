@@ -34,7 +34,7 @@
     <button class="tile t-net" id="bnet"><b>En línea</b><small>Con amigos o con quien esté conectado</small></button>
     <button class="tile t-loc" id="blocal"><b>Juntos aquí</b><small>De 2 a 4 en este equipo</small></button>
     <button class="tile t-pra" id="bprac"><b>Práctica</b><small>Aprende los golpes</small></button>
-    <div class="row"><button id="bctl">Controles</button><button id="bset">Configuración</button></div>
+    <div class="row"><button id="bctl">Controles</button><button id="bset">Configuración</button><button id="blog"><span>Logros</span> <span id="lognum" translate="no"></span></button></div>
     <button id="binst" hidden><b>Descargar aplicación</b><small>Para PC, Android y iPhone</small></button>
     <button id="bupd" hidden><b>Actualizar aplicación</b><small>Hay un programa nuevo para tu equipo</small></button>
     <p id="vbox"><span id="ver" translate="no"></span> <span id="vmsg" role="status"></span></p>
@@ -75,6 +75,7 @@
   <div class="over" id="end"><div class="box"><h2 id="etitle"></h2><div id="etable"></div><div id="vota" hidden><p><b>¿Revancha?</b> <span id="vseg"></span></p><ul id="vlist"></ul><p id="vhint"></p></div><div class="row"><button class="go" id="again">Revancha</button><button id="tomenu">Menú</button></div></div></div>
 </section>
 <div class="over" id="set" style="position:fixed"><div class="box" style="width:min(560px,100%)"><h2>Configuración</h2><div class="sw"><b>Idioma</b><div class="lang" role="group" aria-label="Idioma"><button data-l="en" translate="no">EN</button><button data-l="es" translate="no">ES</button></div></div><div id="sets" class="stack"></div><details id="cop"><summary>Copia de seguridad</summary><div class="stack"><p>Guarda tu nombre, controles, ajustes y amigos en un texto, para recuperarlos aquí o en otro equipo. Incluye tu código de amigo: no se la pases a nadie.</p><textarea id="copt" rows="3" spellcheck="false" autocomplete="off" translate="no" aria-label="Texto de la copia" placeholder="Aquí aparece tu copia, o pega una para recuperarla"></textarea><div class="row"><button id="copmk">Crear copia</button><button id="copgo">Recuperar</button></div><small id="copm" role="status"></small></div></details><button class="tch" id="smove">Mover y agrandar botones</button><button class="go" id="setok">Listo</button></div></div>
+<div class="over" id="logros" style="position:fixed"><div class="box" style="width:min(560px,100%)"><h2>Logros</h2><div id="logsum"></div><ul id="loglist"></ul><p>Se guardan en este equipo. En línea, «Domador» y «Amo del caos» solo cuentan si creaste la sala.</p><button class="go" id="logok">Listo</button></div></div>
 <div class="over" id="inst" style="position:fixed"><div class="box"><h2>Trifulca en tu equipo</h2>
   <div id="instl" class="stack"><section class="hs" data-os="pc" style="--c:#8fd8ff"><h3>PC</h3><a class="dl" href="descargas/Trifulca-instalar.exe" download>Descargar para Windows</a><p>Abre el archivo y listo. Si Windows avisa que no conoce al autor, pulsa Más información y luego Ejecutar de todas formas.</p></section><section class="hs" data-os="and" style="--c:#a4e05a"><h3>Android</h3><a class="dl" href="descargas/Trifulca.apk" download>Descargar APK</a><p>Abre el archivo descargado. Android te pedirá permiso para instalar aplicaciones desde el navegador.</p></section><section class="hs" data-os="ios" style="--c:#ffe45c"><h3>iPhone y iPad</h3><p>En Safari, toca Compartir y luego Agregar a inicio. Apple no permite instalar juegos fuera de su tienda.</p></section></div>
   <p>Todos juegan juntos: PC, celular y navegador usan las mismas salas. Se actualiza sola y también abre sin internet.</p><p><span>¿No abre la página? Prueba la de respaldo:</span> <span translate="no" style="user-select:text;-webkit-user-select:text">geskritch.github.io/trifulca-web</span></p><button id="bpwa" hidden>Instalar desde el navegador, sin descargar</button><button class="go" id="instok">Listo</button></div></div>
@@ -172,6 +173,7 @@
 <script src="js/guia.js"></script>
 <script src="js/ayuda.js"></script>
 <script src="js/mando.js"></script>
+<script src="js/logros.js"></script>
 <script src="js/privado.js"></script>
 <script src="js/menu.js"></script>
 <script src="js/app.js"></script>

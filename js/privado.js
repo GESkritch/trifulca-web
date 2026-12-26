@@ -11,7 +11,7 @@ function copRead(s){let d;try{s=String(s).replace(/\s+/g,'');if(!s.startsWith(CO
  for(const k in R)if(k in o&&R[k](o[k]))c[k]=o[k];for(const k of['snd','mus','shk','gore','chat','chatOn','prv'])if(typeof o[k]==='boolean')c[k]=o[k];
  if(Array.isArray(o.ch)&&o.ch.length===4&&o.ch.every(x=>Number.isInteger(x)&&x>=0&&x<8))c.ch=[...o.ch];c.user=cleanName(o.user);
  if(FCR.test(o.fsec||''))c.fsec=o.fsec;if(Array.isArray(o.fr))c.fr=o.fr.filter(f=>f&&typeof f.s==='string'&&FCR.test(f.s)).slice(0,60).map(f=>({s:f.s,n:cleanName(f.n)||'Amigo',h:'',p:f.p?1:0}));c.frv=0;c.frx=Array.isArray(o.frx)?o.frx.filter(x=>typeof x==='string'&&FCR.test(x)).slice(-50):[];
- if(o.tp)c.tp=soloNum(o.tp);if(o.pm)c.pm=soloNum(o.pm);
+ if(o.log)c.log=logClean(o.log);if(o.tp)c.tp=soloNum(o.tp);if(o.pm)c.pm=soloNum(o.pm);
  const D=DEFK(),k=Array.isArray(d.k)&&d.k.length===2?D.map((x,i)=>{const r={...x},q=d.k[i];if(q&&typeof q==='object')for(const a in x)if(Array.isArray(q[a])&&q[a].length<5&&q[a].every(z=>typeof z==='string'&&/^\w{1,24}$/.test(z)))r[a]=[...q[a]];return r}):null;return{c,k}}
 const copMsg=s=>{$('copm').textContent=s};
 $('copmk').onclick=async()=>{const s=copMake();$('copt').value=s;try{await navigator.clipboard.writeText(s);copMsg('Copia lista y copiada. Pégala en un lugar seguro, como una nota tuya.')}catch(e){$('copt').select();copMsg('Copia lista. Selecciona todo el texto y cópialo.')}};
