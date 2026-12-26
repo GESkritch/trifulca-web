@@ -1,0 +1,9 @@
+name: Proponer una idea / Suggest an idea
+description: Un luchador, un mapa, un arma, lo que quieras / Anything you would like to see
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Tu idea / Your idea
+    validations: { required: true }

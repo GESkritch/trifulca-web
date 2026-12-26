@@ -1,0 +1,32 @@
+# Novedades
+
+## 1.8.0
+- **Peleas en línea más justas:** tus golpes cuentan donde viste al rival, y si te cubres a tiempo en tu pantalla, vale aunque haya retraso.
+- **Desmembramiento nuevo**, con cortes distintos según el arma. Se activa en Configuración.
+- En iPhone y iPad ya no debería hacer zoom al tocar rápido.
+
+## 1.7.1
+- Movimiento más parejo en línea, sin saltos cuando la conexión falla un momento.
+
+## 1.7.0
+- **Tres transformaciones nuevas:** Ciclón, Calavera y Reloj.
+- 12 ejecuciones nuevas.
+- Modo privado, expulsar jugadores y copia de seguridad de tus ajustes.
+
+## 1.6.1
+- Transformarse es más fácil: mantén el botón, marca la dirección y suelta.
+- Quien ya abrió el juego puede seguir jugando aunque la página no cargue.
+
+## 1.6.0
+- **Música propia** para cada mapa y cada transformación.
+- Puño titánico y Coraza, dos habilidades de furia.
+- Solo una persona transformada a la vez, con su propio fondo.
+
+## 1.5.0
+- **Tres transformaciones nuevas:** Cosmos, Mariachi y Marea.
+- 28 ejecuciones nuevas.
+- Mandos de Xbox, PlayStation y Switch.
+- El juego se actualiza solo.
+
+## 1.4.0
+- Primera versión para Windows y Android.

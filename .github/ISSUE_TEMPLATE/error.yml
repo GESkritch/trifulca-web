@@ -1,0 +1,22 @@
+name: Reportar un error / Bug report
+description: Algo no funciona como debería / Something is not working
+labels: [bug]
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: ¿Qué pasó? / What happened?
+      description: Cuenta también qué estabas haciendo. Si tienes una captura o un video, arrástralo aquí.
+    validations: { required: true }
+  - type: dropdown
+    id: donde
+    attributes:
+      label: ¿Dónde juegas? / Where do you play?
+      options: [Navegador en PC / PC browser, Aplicación de Windows / Windows app, Aplicación de Android / Android app, Navegador en Android / Android browser, iPhone o iPad]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Versión / Version
+      description: El número sale en el menú del juego.
+      placeholder: v1.8.0
