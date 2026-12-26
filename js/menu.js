@@ -1,6 +1,6 @@
 /* ---------- bucle ---------- */
 let last=0,acc=0;
-function advance(ts){const dt=clamp((ts-last)/1000||0,0,.1);last=ts;pads=readPads();
+function advance(ts){let dt=clamp((ts-last)/1000||0,0,.1);last=ts;/* en pantallas de 60 Hz, un paso justo por cuadro: sin esto a veces tocan cero o dos y se ve a saltos */if(Math.abs(dt-1/60)<.0008)dt=1/60;pads=readPads();
  if(hs>0&&!net.role)hs-=dt;else if((!paused||guest())&&!(guest()&&net.pause)&&phase!=='done'){acc+=dt*(slow?.25:1);let n=0;while(acc>=1/60&&n++<6){acc-=1/60;(guest()?guestStep:step)(1/60)}if(acc>.05)acc=0}
  netTick();music();return dt}
 function frame(ts){requestAnimationFrame(frame);const dt=advance(ts);padNav(ts);render(dt);feel();cgTick()}

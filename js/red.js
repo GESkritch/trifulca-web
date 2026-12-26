@@ -1,5 +1,5 @@
 /* ---------- en línea ----------
-   Hasta 8 personas (MP) y 8 mirando. El anfitrión simula y difunde paquetes binarios pequeños (~30/s): lo que se mueve va siempre;
+   Hasta 8 personas (MP) y 8 mirando. El anfitrión simula y difunde paquetes binarios pequeños (20 a 60 por segundo): lo que se mueve va siempre;
    cajas, objetos, fuego y marcador solo cuando cambian. Las balas viajan al nacer y cada equipo las continúa.
    El invitado predice su luchador y sus disparos. En Claude viaja por la sala de la página; en el archivo suelto, por
    WebRTC con un canal sin reenvíos, para que un paquete perdido no frene a los siguientes. */
@@ -7,7 +7,7 @@
 const NETID='trifulca20-'+(/^(localhost|127\.)/.test(location.hostname)?'prueba-':'');
 /* jugadores por sala; los huecos de MP en adelante son de quienes miran */
 const MP=8,GS=[1,2,3,4,5,6,7],FMAX=12,none8=()=>Array(MP).fill('');
-const net={role:null,ok:false,t:null,code:'',slot:0,peers:new Map(),lob:Array(MP).fill(-1),lastRx:0,downAt:0,sent:0,n:0,rxN:-1,rd:null,evSeen:null,ping:0,bytes:0,max:0,spec:false,pub:false,names:none8(),eyes:0};
+const net={role:null,ok:false,t:null,code:'',slot:0,peers:new Map(),lob:Array(MP).fill(-1),lastRx:0,downAt:0,sent:0,n:0,rxN:-1,rd:null,evSeen:null,cb:null,gapM:33,rxT:0,dv:0,ex:0,ping:0,bytes:0,max:0,spec:false,pub:false,names:none8(),eyes:0};
 let uid=0,pred=false,evs=[],evN=0,evMute=false,evOwn=-1,seq=0,hist=[],cnt=ACT.map(()=>0),lastI={},lastKey='',matchN=0,seen=new Set,sentT=[];
 const PC=['#ff6f5c','#35d0ba','#ffe45c','#c79bff','#6fb0ff','#a4e05a','#ff9f40','#ff9fd6'];
 const nid=()=>uid=uid%65000+1,guest=()=>net.role==='g'&&state==='play',R0=Math.round;
@@ -65,7 +65,7 @@ const nameOf=(h,c)=>net.role&&net.names[h]||'J'+(h+1)+' '+ROSTER[c].n;
 function netNames(){if(net.role!=='h')return;const P=[...net.peers.values()];net.names=[uname(),...GS.map(s=>{const p=P.find(p=>p.slot===s);return p?p.n:''})];net.eyes=P.filter(p=>p.slot>=MP).length}
 const names=(w)=>{netNames();w.u8(net.eyes);for(const s of net.names)w.str(s||'')},rnames=(r,c)=>{net.eyes=c;net.names=none8().map(()=>cleanName(r.str()))};
 async function goOnline(role,code,opt={}){
- if(net.role)return;Object.assign(net,{role,code,ok:false,rxN:-1,rd:null,evSeen:null,lastRx:performance.now(),downAt:0,n:0,slot:0,ping:0,lob:Array(MP).fill(-1),spec:!!opt.spec,pub:!!opt.pub,names:none8(),eyes:0});net.peers.clear();const my=net.key={};
+ if(net.role)return;Object.assign(net,{role,code,ok:false,rxN:-1,rd:null,evSeen:null,cb:null,gapM:33,rxT:0,dv:0,ex:0,lastRx:performance.now(),downAt:0,n:0,slot:0,ping:0,lob:Array(MP).fill(-1),spec:!!opt.spec,pub:!!opt.pub,names:none8(),eyes:0});net.peers.clear();const my=net.key={};
  nmsg('Conectando…');drawMenu();
  const live=()=>net.key===my,now=()=>performance.now(),h={
   up(id,inf={}){if(!live())return 0;net.lastRx=now();
@@ -143,17 +143,23 @@ function snapshot(){
  w.u32(k<evs.length?evs[k].id:0);w.u8(evs.length-k);for(;k<evs.length;k++)w.raw(evs[k].b);
  return w.out()}
 
+/* retraso de este paquete frente a los más rápidos, en segundos: lo que se mueve se adelanta ese rato para que un paquete tardío no tire hacia atrás */
+let late=0;const lateOf=(tm,still)=>{const o=performance.now()-tm*1000;if(still||net.cb===null||!(Math.abs(o-net.cb)<300)){net.cb=still?null:o;return 0}net.cb+=o<net.cb?o-net.cb:(o-net.cb)*.01;return Math.min(.1,(o-net.cb)/1000)};
+/* ¿cabe ahí un luchador? evita que un rival estimado atraviese pisos y paredes */
+const estY=(f,ny)=>!(f.vy>0&&(inSolid(f.tx,ny-1)||plats.some(q=>f.tx>q.x&&f.tx<q.x+q.w&&f.ty<=q.y&&ny>q.y))),estX=(f,nx)=>!inSolid(nx+Math.sign(f.vx)*10,f.ty-24);
+/* una corrección puede dejarte unos píxeles dentro del piso o del techo, y el choque te sacaría por el borde del mapa: primero se vuelve a la superficie */
+const unbury=f=>{for(const s of solids)if(box(f,s)){const a=f.y-s.y,b=s.y+s.h-(f.y-f.h);if(a<26)f.y=s.y;else if(b<26)f.y=s.y+s.h+f.h}};
 const near2=(o,x,y)=>{if(!(Math.hypot(o.x-x,o.y-y)<140)){o.x=x;o.y=y}o.tx=x;o.ty=y};
 const byU=(L,u)=>L.find(o=>o.u===u);
 function rxHost(r){
- const st=r.u8(),n=r.u32();if(n<=net.rxN&&net.rxN-n<2000)return;net.rxN=n;
+ const st=r.u8(),n=r.u32();if(n<=net.rxN&&net.rxN-n<2000)return;{const t=performance.now(),d=t-(net.rxT||t);net.rxT=t;if(d<200)net.gapM+=(d/Math.max(1,Math.min(9,n-net.rxN))-net.gapM)*.05}net.rxN=n;
  if(!st){const L=none8().map(()=>r.u8()).map(x=>x>7?-1:x),on=String(net.names)+net.eyes;rnames(r,r.u8());if(state==='play'){toMenu();nmsg(votMsg||'El anfitrión ha vuelto al menú. Espera a la próxima partida.');votMsg=''}if(String(L)!==String(net.lob)||on!==String(net.names)+net.eyes){net.lob=L;drawMenu()}return}
  const mi=Math.min(MAPS.length-1,r.u8()),a=r.u8(),rd=r.u16(),gr=r.u8(),ro=r.u8(),wv=r.u8(),pt=r.u8()/20,tm=r.f32(),md=MODES[r.u8()]||'duelo',mR=dec(r.raw(4).slice()),mB=[mR.u8(),mR.u8(),mR.u8(),mR.u8()],mZ=mB[3]?r.raw(7).slice():null,fl0=r.u8(),sg=fl0&4?r.i16():null,bn=fl0&8?Array.from({length:Math.min(2,r.u8())},()=>r.str()):null;
  const acks={};for(let j=Math.min(MP,r.u8());j>0;j--)acks[r.u8()]=[r.u32(),r.u8()];
  if(state!=='play'){net.rd=null;enterPlay()}
  if(net.rd!==rd){net.rd=rd;vot=null;votMsg='';$('end').classList.remove('on');match={mode:md,rounds:gr,rule:RU[a>>2&3]||'todo',dig:!!(a&128)};F=[];phase='intro';loadMap(mi);crates=[];items=[];hist=[];seen.clear();net.fresh=true}
  const was=phase;phase=PH[a>>4&7]||'fight';phaseT=pt;round=ro;wave=wv;banner=bn;slow=fl0&2?1:0;net.pause=!!(fl0&1);
- if(!(Math.abs(time-tm)<.15))time=tm;else time+=(tm-time)*.1;
+ late=lateOf(tm,slow||net.pause||phase!=='fight');{const q=tm+late;if(!(Math.abs(time-q)<.15))time=q;else time+=(q-time)*.06}
  if(sg!==null){if(!sign)sign={x:sg};else sign.x+=(sg-sign.x)*.3}else sign=null;
  const ack=acks[net.slot]||[0,0],t0=sentT[ack[0]%512];if(acks[net.slot]&&t0&&t0[0]===ack[0]&&ack[1]<12){const p=performance.now()-t0[1]-ack[1]*16.7;net.ping+=(Math.max(1,p)-net.ping)*(net.ping?.08:1)}
  {const z=new Uint8Array(4+(mZ?7:0));z.set(mB);if(mZ)z.set(mZ,4);modRead(dec(z))}
@@ -166,17 +172,23 @@ function rxHost(r){
   const wasDead=f.dead;f.dead=!!(fl&1);f.sko=ko;if(fl&32)f.flash=Math.max(f.flash,.05);f.frz=fl&128?.15:0;f.burn=fl&64?.1:0;f.holdF=!!(fl&256);f.sta=sta;f.fu=fu;f.form=FK[fo-1]||'';f.sty=us&7;const uN=(us>>3&3)&~(f.uu||0);f.uu=us>>3&3;f.ua=us>>5&3;f.dom=us&128?Math.max(.9,f.dom||0):f.dom>DOMT-.5?f.dom:0;if(uN)ultFx(f,uN>>1);f.psn=fl&8192?.15:0;f.caf=fl&16384?.25:0;f.clT=fl&32768?Math.max(.2,f.clT||0):0;if(fl&4096&&f.stun<.07)f.stun=.07;
   if(f.dead){if(!wasDead){f.vx=vx;f.vy=vy;if(!f.rag){f.x=x;f.y=y}f.climb=null}continue}
   if(hs===net.slot&&canPred(f)&&!net.fresh){const k=ack[0]+ack[1],h=hist.find(e=>e[0]===k);
-   if(h){const ex=x-h[1],ey=y-h[2],z=Math.abs(ex)>150||Math.abs(ey)>160?1:.15,ax=Math.abs(ex)>3?ex*z:0,ay=Math.abs(ey)>6?ey*z:0;f.x+=ax;f.y+=ay;for(const e of hist){e[1]+=ax;e[2]+=ay}}
-   else if(!hist.length||Math.hypot(f.x-x,f.y-y)>220){f.x=x;f.y=y}
-   if(fl&32&&Math.hypot(f.vx-vx,f.vy-vy)>160){f.vx=vx;f.vy=vy;f.climb=null}f.ko=0;continue}
-  near2(f,x,y);f.vx=vx;f.vy=vy;f.face=q&128?1:-1;f.ground=fl&2?{}:null;f.climb=fl&4?[x,0,H]:null;f.crouch=!!(fl&8);f.h=f.crouch?32:54;f.inv=fl&16?.1:0;f.blk=!!(fl&512);f.swim=!!(fl&1024);f.hc=fl&2048?.6:0;f.ko=ko;f.rollT=roll;f.aim=aim;
+   if(h){const ex=x-h[1],ey=y-h[2],bx=Math.abs(ex),by=Math.abs(ey);net.ex=bx;
+    /* muy lejos: se toma tal cual lo del anfitrión, velocidad incluida, y se vuelve a predecir desde ahí */
+    if(bx>150||by>160){f.x=x;f.y=y;f.vx=vx;f.vy=vy;f.ground=null;if(!(fl&4))f.climb=null;hist=[]}
+    else{const z=net.gapM<24?.09:.15,ax=bx>3?ex*z:0,ay=by>6&&!(f.ground&&ey>0&&by<40)?ey*z:0,dx=vx-h[3],dy=vy-h[4];
+     /* si además lleva otra velocidad, corregir solo el sitio no basta: se volvería a separar */
+     net.dv=bx>26&&Math.abs(dx)>150||by>30&&Math.abs(dy)>220?(net.dv||0)+1:0;const v=net.dv>2;if(v){net.dv=0;f.vx+=dx;f.vy=clamp(f.vy+dy,-1050,1050);if(dy<0||fl&2)f.climb=fl&4?f.climb:null}
+     f.x+=ax;f.y+=ay;for(const e of hist){e[1]+=ax;e[2]+=ay;if(v){e[3]+=dx;e[4]+=dy}}}}
+   else if(!hist.length&&Math.hypot(f.x-x,f.y-y)>60||Math.hypot(f.x-x,f.y-y)>260){f.x=x;f.y=y;f.vx=vx;f.vy=vy}
+   if(fl&32&&Math.hypot(vx-(f.hvx||0),vy-(f.hvy||0))>160&&Math.hypot(f.vx-vx,f.vy-vy)>160){f.vx=vx;f.vy=vy;f.climb=null}f.hvx=vx;f.hvy=vy;f.ko=0;continue}
+  near2(f,x+vx*late,fl&6?y+(fl&4?vy*late:0):y+vy*late+G*late*late/2);f.vx=vx;f.vy=vy;f.hvx=vx;f.hvy=vy;f.face=q&128?1:-1;f.ground=fl&2?{}:null;f.climb=fl&4?[x,0,H]:null;f.crouch=!!(fl&8);f.h=f.crouch?32:54;f.inv=fl&16?.1:0;f.blk=!!(fl&512);f.swim=!!(fl&1024);f.hc=fl&2048?.6:0;f.ko=ko;f.rollT=roll;f.aim=aim;
   if(at){const k=AK[(at-1)/3|0],N=(at-1)%3,d=k==='arma'?(MEL[f.mel]||MEL.tubo).t:k==='patada'?.5:k==='llave'?.4:ATK[k]?ATK[k].d:N===2?.36:.22;f.atk={k,n:N,t:att,d,hit:new Set}}else f.atk=null;f.charge=chg}
  F=NF;for(const f of F){const q=F[(f.cbo&15)-1]||null;f.cbS=q;f.cbT=q?1:0;f.cbN=f.cbo>>4&7;f.remT=f.cbo&128?1:0;f.remB=f.remT?q:null}lanceRead(r);
  const live=new Set;for(let j=r.u8();j>0;j--){const u=r.u16(),gun=GK[r.u8()],fu=r.u16(),x=r.i16(),y=r.i16(),vx=r.i16(),vy=r.i16(),t=r.u8()/60,w=GUN[gun],f=byU(F,fu);if(!w||!f)continue;live.add(u);
-  const old=byU(shots,u);if(old){if(w.sync){near2(old,x,y);old.vx=vx;old.vy=vy}continue}
+  const old=byU(shots,u);if(old){if(w.sync){near2(old,x+vx*late,y+vy*late);old.vx=vx;old.vy=vy}continue}
   if(seen.has(u)||f.human===net.slot&&!w.sync)continue;seen.add(u);shots.push({u,x,y,tx:x,ty:y,vx,vy,f,w,gun,t,life:w.life||1.3,hit:new Set,a:Math.atan2(vy,vx)})}
  shots=shots.filter(s=>!s.w.sync||live.has(s.u));
- const NB=[];for(let j=r.u8();j>0;j--){const u=r.u16(),k=r.u8(),x=r.i16(),y=r.i16(),vx=r.i16(),vy=r.i16(),t=r.u8()/40;let b=byU(bombs,u);if(!b)b={u,x,y,a:0,w:10,h:10};b.k=NK[k&15]||'granada';b.lava=k&16;b.mini=k&32;b.rest=k&64;near2(b,x,y);b.vx=vx;b.vy=vy;b.t=t;NB.push(b)}bombs=NB;
+ const NB=[];for(let j=r.u8();j>0;j--){const u=r.u16(),k=r.u8(),x=r.i16(),y=r.i16(),vx=r.i16(),vy=r.i16(),t=r.u8()/40;let b=byU(bombs,u);if(!b)b={u,x,y,a:0,w:10,h:10};b.k=NK[k&15]||'granada';b.lava=k&16;b.mini=k&32;b.rest=k&64;near2(b,x+(b.rest?0:vx*late),y+(b.rest?0:vy*late));b.vx=vx;b.vy=vy;b.t=t;NB.push(b)}bombs=NB;
  for(let s=r.u8();s;s=r.u8()){const q=dec(r.raw(r.u16()).slice()),c=q.u8();
   if(s===1)crates=Array.from({length:c},()=>{const u=q.u16(),b=q.u8(),x=q.i16(),y=q.i16(),a=q.u8()/256*TAU,m=b&16,o=byU(crates,u)||mkCrate(x,y,b&7);o.u=u;near2(o,x,y);o.ta=a;if(o.fresh===undefined){o.fresh=0;o.a=a}o.held=b&32?1:null;o.fly=b&64;o.vx=m?q.i16():0;o.vy=m?q.i16():0;o.va=m?q.i8()/8:0;return o});
   else if(s===2)items=Array.from({length:c},()=>{const u=q.u16(),m=q.u8(),i=q.u8(),x=q.i16(),y=q.i16(),vx=q.i16(),vy=q.i16(),e=q.u16()/4-60,k=KK[m&3],id=(k==='gun'?GK:k==='mel'?MK:k==='nade'?NK:HK)[i]||'torta',o=byU(items,u)||mkItem(FOOD[id]?'hp':k,id,x,y);o.u=u;near2(o,x,y);o.vx=vx;o.vy=vy;o.para=m&8;o.ground=m&16?{}:null;o.t=time-e;return o});
@@ -192,10 +204,10 @@ function guestStep(dt){
  const I=paused?{}:localInp();(tapped.clear(),touchTap.clear());ACT.forEach(([a],i)=>{if(I[a]&&!lastI[a])cnt[i]=cnt[i]+1&255});lastI=I;
  for(const f of F){
   formUpd(f,dt);if(f.dead){f.deadT+=dt;if(f.flash>0)f.flash-=dt;ragUpd(f,dt);continue}
-  if(f.human===net.slot&&canPred(f)){pred=true;f.inp=I;stepF(f,dt);for(const t of F)bump(f,t,1);gearF(f,dt);pred=false;ragUpd(f,dt);hist.push([seq,f.x,f.y]);if(hist.length>150)hist.shift();continue}
+  if(f.human===net.slot&&canPred(f)){pred=true;f.inp=I;unbury(f);stepF(f,dt);/* con un desvío grande quizá está al otro lado del rival: el choque no debe estorbar a la corrección */if(!(net.ex>22))for(const t of F)bump(f,t,1);gearF(f,dt);pred=false;ragUpd(f,dt);hist.push([seq,f.x,f.y,f.vx,f.vy]);if(hist.length>150)hist.shift();continue}
   if(f.human===net.slot){hist=[];f.pv={...I}}
   if(!f.ground&&!f.climb)f.vy=Math.min(1050,f.vy+G*dt);const vy=f.ground&&!f.climb?0:f.vy;
-  f.tx+=f.vx*dt;f.ty+=vy*dt;f.x+=f.vx*dt;f.y+=vy*dt;f.x+=(f.tx-f.x)*.18;f.y+=(f.ty-f.y)*.25;
+  if(estX(f,f.tx+f.vx*dt)){f.tx+=f.vx*dt;f.x+=f.vx*dt}if(f.climb||estY(f,f.ty+vy*dt)){f.ty+=vy*dt;f.y+=vy*dt}f.x+=(f.tx-f.x)*.16;f.y+=(f.ty-f.y)*.2;
   if(f.ground&&!f.wasG&&!f.climb)f.sq=-.16;f.wasG=!!f.ground;f.sq=(f.sq||0)*.82;
   f.anim+=(f.climb?Math.abs(f.vy)*.05:f.ground?Math.abs(f.vx)*.042:0)*dt;f.recoil=(f.recoil||0)*.8;
   for(const k of['flash','inv','rollT','frz','burn','stun','clT','dom'])if(f[k]>0)f[k]-=dt;if(f.atk&&(f.atk.t+=dt)>f.atk.d)f.atk=null;ragUpd(f,dt)}
@@ -209,9 +221,9 @@ function netTick(){
   if(gone){net.ok=net.peers.size>0;if(state==='play'){if(!net.ok){toMenu();nmsg('Tus amigos se han desconectado. Pueden volver a entrar con el mismo código.')}}else nmsg(net.ok?roomTxt():'La sala está vacía. Pueden entrar con el mismo código.');drawMenu()}}
  else if(net.ok&&(net.downAt&&now-net.downAt>5000||now-net.lastRx>20000)){offline('Se perdió la conexión con el anfitrión.');return}
  if(!net.ok)return;
- if(net.role==='h'){/* con más de 4 invitados, unos 20 envíos por segundo en vez de 30: cada uno es una copia más que sube el anfitrión */
-  net.t.k0??=net.t.keep;net.t.keep=net.t.k0*(net.peers.size>4?1.5:1);if(now-net.sent<(state==='play'?net.t.gap*(net.peers.size>4?1.4:1):200))return;net.sent=now;const b=snapshot();net.bytes+=b.length;net.max=Math.max(net.max,b.length);net.t.send(b);return}
- const bits=ACT.reduce((b,[a],i)=>b|(lastI[a]?1<<i:0),0)|(now<codUntil?32768:0),key=bits+'|'+cnt+'|'+cfg.ch[0],ch=key!==lastKey;
- if(now-net.sent<(ch?(net.t.rtc?8:net.t.gap):net.t.rtc?45:90))return;net.sent=now;lastKey=key;
+ if(net.role==='h'){/* envíos por segundo: 60 con uno o dos invitados, 30 con tres o cuatro y 20 con más: cada invitado es una copia más que sube el anfitrión */
+  net.t.k0??=net.t.keep;net.t.keep=net.t.k0*(net.peers.size>4?1.5:1);if(now-net.sent<(state==='play'?net.t.rtc&&net.peers.size<3?14:net.t.gap*(net.peers.size>4?1.4:1):200))return;net.sent=now;const b=snapshot();net.bytes+=b.length;net.max=Math.max(net.max,b.length);net.t.send(b);return}
+ const bits=ACT.reduce((b,[a],i)=>b|(lastI[a]?1<<i:0),0)|(now<codUntil?32768:0),key=bits+'|'+cnt+'|'+cfg.ch[0],ch=key!==lastKey;if(ch)net.keyT=now;
+ if(now-net.sent<(net.t.rtc?/* un botón recién pulsado se repite enseguida por si ese paquete se pierde */ch?8:now-net.keyT<110?15:bits?28:45:ch?net.t.gap:90))return;net.sent=now;lastKey=key;
  sentT[seq%512]=[seq,now];const w=enc(32);w.u8(cfg.ch[0]);w.u32(seq);w.u16(bits);for(const c of cnt)w.u8(c);net.t.send(w.out())}
 
